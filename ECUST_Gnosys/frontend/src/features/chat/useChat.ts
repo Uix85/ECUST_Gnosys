@@ -1,7 +1,7 @@
 import { computed, onScopeDispose, readonly, ref, shallowRef } from 'vue'
 import { referencePayload, type ReadingReference } from '../../entities/source'
 import { subscribeEvents } from '../../shared/api/events'
-import { isRecord } from '../../shared/api/http'
+import { HttpError, isRecord } from '../../shared/api/http'
 import { chatApi, toolTrace, type Message, type Session } from './chatApi'
 
 interface Draft {
@@ -12,6 +12,8 @@ interface Draft {
 
 const emptyDraft: Draft = { text: '', references: [] }
 const active = (message: Message) => message.role === 'assistant' && ['queued', 'running'].includes(message.status)
+const isLocalDraft = (id: string) => id.startsWith('draft:')
+const retryDelays = [500, 1500] as const
 
 export function useChat(bookId: string, notify: (message: string) => void) {
   const api = chatApi(bookId)
@@ -25,6 +27,7 @@ export function useChat(bookId: string, notify: (message: string) => void) {
   const loadedList = ref(false)
   const sending = ref(false)
   const status = ref('')
+  const needsSync = ref(false)
   const answering = computed(() => messages.value.find(active))
   const draft = computed(() => key.value === undefined ? emptyDraft : drafts.value.get(key.value) ?? emptyDraft)
   const thread = computed(() => key.value !== undefined)
@@ -32,6 +35,9 @@ export function useChat(bookId: string, notify: (message: string) => void) {
   let loadingSession: Promise<void> | undefined
   let listRead: AbortController | undefined
   let closeStream: (() => void) | undefined
+  let retryTimer: ReturnType<typeof setTimeout> | undefined
+  let newDraftKey: string | undefined
+  let nextDraftId = 0
   let disposed = false
 
   function report(cause: unknown) {
@@ -87,10 +93,12 @@ export function useChat(bookId: string, notify: (message: string) => void) {
   }
 
   function disconnect() {
+    clearTimeout(retryTimer)
     closeStream?.()
     closeStream = undefined
     sessionRead?.abort()
     status.value = ''
+    needsSync.value = false
   }
 
   function stream(sessionId: string, reply: Message, controller: AbortController) {
@@ -126,12 +134,13 @@ export function useChat(bookId: string, notify: (message: string) => void) {
       fail(message, retrying) {
         if (!controller.signal.aborted && key.value === sessionId) {
           status.value = retrying ? '连接中断，正在重接；回答会继续保存在本机' : message
+          needsSync.value = !retrying
         }
       },
     })
   }
 
-  async function loadSnapshot(id: string) {
+  async function loadSnapshot(id: string, attempt: number) {
     disconnect()
     const controller = new AbortController()
     sessionRead = controller
@@ -144,19 +153,33 @@ export function useChat(bookId: string, notify: (message: string) => void) {
       const reply = result.messages.find(active)
       if (reply) stream(id, reply, controller)
     } catch (cause) {
-      if (!controller.signal.aborted) report(cause)
+      if (controller.signal.aborted || key.value !== id) return
+      needsSync.value = true
+      const delay = retryDelays[attempt]
+      if (delay !== undefined && (!(cause instanceof HttpError) || cause.status >= 500)) {
+        status.value = '对话同步失败，正在重试…'
+        retryTimer = setTimeout(() => { void load(id, attempt + 1) }, delay)
+      } else {
+        status.value = '无法同步对话，请重试。'
+        report(cause)
+      }
     } finally {
       if (sessionRead === controller) loading.value = false
     }
   }
 
-  function load(id: string) {
-    const operation = loadSnapshot(id)
+  function load(id: string, attempt = 0) {
+    const operation = loadSnapshot(id, attempt)
     loadingSession = operation
     void operation.finally(() => {
       if (loadingSession === operation) loadingSession = undefined
     })
     return operation
+  }
+
+  function reload() {
+    const id = key.value
+    if (id && !isLocalDraft(id) && needsSync.value) void load(id)
   }
 
   async function openSession(id: string) {
@@ -170,7 +193,8 @@ export function useChat(bookId: string, notify: (message: string) => void) {
   function newThread() {
     disconnect()
     remember()
-    key.value = ''
+    newDraftKey ??= 'draft:' + ++nextDraftId
+    key.value = newDraftKey
     current.value = undefined
     messages.value = []
     loading.value = false
@@ -199,14 +223,16 @@ export function useChat(bookId: string, notify: (message: string) => void) {
     const from = key.value
     const currentDraft = draft.value
     if (loading.value) await loadingSession
-    if (from === undefined || key.value !== from || draft.value !== currentDraft || sending.value || answering.value || loading.value ||
+    if (from === undefined || key.value !== from || draft.value !== currentDraft || sending.value || answering.value || loading.value || needsSync.value ||
         (!currentDraft.text.trim() && !currentDraft.references.length)) return false
     sending.value = true
     let id = from
     const submission = { ...currentDraft, requestId: currentDraft.requestId || crypto.randomUUID() }
     setDraft(from, submission)
     try {
-      if (id === '') {
+      if (isLocalDraft(id)) {
+        // A new input opened while this request is pending belongs to a different draft.
+        if (newDraftKey === from) newDraftKey = undefined
         const session = await api.create()
         id = session.id
         setDraft(id, drafts.value.get(from) ?? submission)
@@ -224,6 +250,7 @@ export function useChat(bookId: string, notify: (message: string) => void) {
       void list()
       return true
     } catch (cause) {
+      if (id === from && isLocalDraft(from)) newDraftKey ??= from
       report(cause)
       return false
     } finally {
@@ -254,14 +281,14 @@ export function useChat(bookId: string, notify: (message: string) => void) {
   }
 
   async function stop() {
-    const id = key.value
+    const id = current.value?.id
     const reply = answering.value
     if (!id || !reply) return
     try { await api.stop(id, reply.id) } catch (cause) { report(cause) }
   }
 
   async function retry(messageId: string) {
-    const id = key.value
+    const id = current.value?.id
     if (!id) return
     try {
       await api.retry(id, messageId)
@@ -270,7 +297,7 @@ export function useChat(bookId: string, notify: (message: string) => void) {
   }
 
   function exportThread() {
-    if (key.value) location.assign(api.exportPath(key.value))
+    if (current.value) location.assign(api.exportPath(current.value.id))
   }
 
   onScopeDispose(() => {
@@ -281,9 +308,9 @@ export function useChat(bookId: string, notify: (message: string) => void) {
 
   return {
     current: readonly(current), sessions: readonly(sessions), messages: readonly(messages),
-    loading: readonly(loading), loadedList: readonly(loadedList), sending: readonly(sending), status: readonly(status),
+    loading: readonly(loading), loadedList: readonly(loadedList), sending: readonly(sending), status: readonly(status), needsSync: readonly(needsSync),
     thread, draft, answering, key: readonly(key), init, showList, openSession, newThread, list, send, setText,
-    addReferences, removeReference, rename, remove, retry, stop, exportThread,
+    addReferences, removeReference, rename, remove, retry, stop, exportThread, reload,
   }
 }
 

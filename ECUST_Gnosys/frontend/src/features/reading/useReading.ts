@@ -66,7 +66,7 @@ export function useReading(bookId: string, notify: (message: string) => void) {
       const position = { chapterIndex: chapter.chapter_idx, paragraphIndex }
       visiblePosition.value = undefined
       current.value = { chapter, position, navigationId: ++navigationId, ...placement }
-      observe(position)
+      observe(position, true)
       return position
     } catch (cause) {
       if (request === controller && !controller.signal.aborted) error.value = message(cause)
@@ -92,13 +92,13 @@ export function useReading(bookId: string, notify: (message: string) => void) {
     }
   }
 
-  function observe(position: Position) {
+  function observe(position: Position, immediate = false) {
     const chapter = current.value?.chapter
     if (chapter?.chapter_idx !== position.chapterIndex) return
     const paragraph = chapter.paragraphs.find(item => item.paragraph_index === position.paragraphIndex)
     if (!paragraph || !paragraph.text || !paragraph.fingerprint) return
     visiblePosition.value = { ...position, fingerprint: paragraph.fingerprint, quote: paragraph.text }
-    scheduleProgress(visiblePosition.value)
+    scheduleProgress(visiblePosition.value, immediate)
   }
 
   async function bookmark(): Promise<boolean> {

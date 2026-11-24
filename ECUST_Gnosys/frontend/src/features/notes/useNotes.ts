@@ -14,20 +14,20 @@ export function useNotes(bookId: string, notify: (message: string) => void) {
   const listVersion = ref(0)
   const dirty = computed(() => !!note.value && draft.value !== note.value.content)
   let reading: AbortController | undefined
+  let opening = false
   let disposed = false
-  let generation = 0
 
   async function open(locator: NoteLocator, background = false): Promise<boolean> {
-    if (disposed || (background && (editing.value || saving.value))) return false
+    if (disposed || (background && (opening || editing.value || saving.value))) return false
     if (!background && dirty.value && !confirm('笔记有未保存修改。确定放弃这些修改吗？')) return false
     reading?.abort()
     const controller = new AbortController()
     reading = controller
-    const version = ++generation
+    opening = !background
     const draftAtStart = draft.value
     try {
       const snapshot = await api.read(locator, controller.signal)
-      if (controller.signal.aborted || generation !== version || draft.value !== draftAtStart ||
+      if (controller.signal.aborted || draft.value !== draftAtStart ||
           (background && (editing.value || saving.value))) return false
       note.value = snapshot
       draft.value = snapshot.content
@@ -37,6 +37,11 @@ export function useNotes(bookId: string, notify: (message: string) => void) {
     } catch (cause) {
       if (!controller.signal.aborted) notify(cause instanceof Error ? cause.message : '读取笔记失败')
       return false
+    } finally {
+      if (reading === controller) {
+        reading = undefined
+        opening = false
+      }
     }
   }
 

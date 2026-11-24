@@ -9,6 +9,7 @@ import { ReadingPreferences } from '../../features/preferences'
 import { ChapterView, NavigationPane, outlineReference, useReading } from '../../features/reading'
 import { HttpError, isRecord } from '../../shared/api/http'
 import SettingsIcon from '../../shared/ui/SettingsIcon.vue'
+import TextEntryDialog from '../../shared/ui/TextEntryDialog.vue'
 import { useToast } from '../../shared/ui/useToast'
 import SidebarHandle from './SidebarHandle.vue'
 import InspectorTabs from './InspectorTabs.vue'
@@ -36,6 +37,7 @@ const runs = useRuns(props.bookId, toast.show, targets => {
 })
 const specType = ref('general')
 const panel = ref<'note' | 'chat' | 'runs'>('chat')
+const termDialog = ref<InstanceType<typeof TextEntryDialog>>()
 const noteLabel = computed(() => {
   const currentNote = notes.note.value
   if (!currentNote) return ''
@@ -56,14 +58,14 @@ async function openNote(locator: NoteLocator) {
   return false
 }
 
-function openLayer(layer: NotesLayer) {
+async function openLayer(layer: NotesLayer) {
   if (layer === 'L1') return openNote({ layer, target: {} })
   if (layer === 'L2' && current.value) return openNote({ layer, target: { chapter_idx: current.value.chapter.chapter_idx } })
   const source = visiblePosition.value
   if (!source) return
   if (layer === 'L3') return openNote({ layer, target: paragraphTarget(source) })
   if (layer === 'L4') {
-    const term = window.prompt('输入当前位置要解释的术语')
+    const term = await termDialog.value?.ask({ label: '输入当前位置要解释的术语' })
     if (term?.trim()) return openNote({ layer, target: { ...paragraphTarget(source), term: term.trim() } })
   }
 }
@@ -91,7 +93,9 @@ async function generate(input: Omit<RunRequest, 'spec_type'>) {
     if (input.layer === 'L4' && cause instanceof HttpError && isRecord(cause.details) &&
         cause.details.action === 'confirm' && Array.isArray(cause.details.candidates)) {
       const candidates = cause.details.candidates.filter((item: unknown): item is string => typeof item === 'string')
-      const term = candidates.length ? prompt(cause.message + '\n' + candidates.join(' / '), candidates[0]) : undefined
+      const term = candidates.length ? await termDialog.value?.ask({
+        label: '确认术语', detail: cause.message, candidates, initial: candidates[0],
+      }) : undefined
       if (term?.trim() && term.trim() !== input.target?.term) {
         const target = { ...input.target, term: term.trim() }
         if (await openNote({ layer: 'L4', target })) await generate({ ...input, target })
@@ -195,4 +199,5 @@ onMounted(() => {
     </aside>
   </div>
   <div id="toast" role="status" :hidden="!message">{{ message }}</div>
+  <TextEntryDialog ref="termDialog" />
 </template>

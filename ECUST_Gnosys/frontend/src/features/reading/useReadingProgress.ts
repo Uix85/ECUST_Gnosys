@@ -8,7 +8,7 @@ export function useReadingProgress(save: (ref: SourceReference) => Promise<void>
   let disposed = false
 
   async function flush() {
-    if (writing || disposed || !pending) return
+    if (writing || !pending) return
     const snapshot = pending
     pending = undefined
     writing = true
@@ -22,19 +22,27 @@ export function useReadingProgress(save: (ref: SourceReference) => Promise<void>
     }
   }
 
-  function schedule(ref: SourceReference) {
-    pending = ref
+  function flushNow() {
     clearTimeout(timer)
-    timer = setTimeout(() => {
-      timer = undefined
-      void flush()
-    }, 500)
+    timer = undefined
+    void flush()
   }
 
+  function schedule(ref: SourceReference, immediate = false) {
+    pending = ref
+    if (immediate) {
+      flushNow()
+      return
+    }
+    clearTimeout(timer)
+    timer = setTimeout(flushNow, 500)
+  }
+
+  window.addEventListener('pagehide', flushNow)
   onScopeDispose(() => {
     disposed = true
-    clearTimeout(timer)
-    pending = undefined
+    window.removeEventListener('pagehide', flushNow)
+    flushNow()
   })
   return schedule
 }

@@ -6,7 +6,7 @@ import type { ChatController } from './useChat'
 
 const props = defineProps<{ model: ChatController; outline: readonly OutlineReference[] }>()
 const emit = defineEmits<{ visit: [reference: ReadingReference] }>()
-const { draft, thread, key, sending, loading, answering } = props.model
+const { draft, thread, key, sending, loading, answering, needsSync } = props.model
 const input = ref<HTMLTextAreaElement>()
 const menu = ref<HTMLElement>()
 interface Mention {
@@ -105,7 +105,7 @@ function submit() {
       <button id="export-chat" @click="model.exportThread">导出对话</button>
       <span class="muted">Enter 发送 · Shift+Enter 换行</span>
       <button id="stop-chat" :hidden="!answering" @click="model.stop">停止</button>
-      <button id="send-chat" class="primary" :disabled="!!answering || sending || loading" @click="submit">发送</button>
+      <button id="send-chat" class="primary" :disabled="!!answering || sending || loading || needsSync" @click="submit">发送</button>
     </div>
   </div>
 </template>

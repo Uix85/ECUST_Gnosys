@@ -11,6 +11,7 @@
     "typecheck": "vue-tsc --noEmit",
     "check:imports": "node scripts/check-imports.mjs",
     "check": "npm run typecheck && npm run check:imports",
+    "test:state": "node --test tests/workspace-state.test.mjs",
     "build": "npm run check && vite build"
   },
   "dependencies": {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onScopeDispose, ref, watch } from 'vue'
 import type { OutlineReference, Position, ReadingReference } from '../../entities/source'
+import TextEntryDialog from '../../shared/ui/TextEntryDialog.vue'
 import ChatComposer from './ChatComposer.vue'
 import ChatMessages from './ChatMessages.vue'
 import type { Session } from './chatApi'
@@ -12,11 +13,12 @@ const emit = defineEmits<{
   visit: [reference: ReadingReference]
   save: [message: { id: string; content: string }]
 }>()
-const { current, loadedList, sessions, thread, key, sending, status } = props.model
+const { current, loadedList, sessions, thread, key, sending, status, needsSync } = props.model
 const newMessage = ref('')
 const menu = ref<{ session: Session; x: number; y: number }>()
 const menuElement = ref<HTMLElement>()
 const title = ref<HTMLElement>()
+const renameDialog = ref<InstanceType<typeof TextEntryDialog>>()
 const editingTitle = ref(false)
 const heading = computed(() => current.value?.title ?? '新对话')
 
@@ -70,12 +72,12 @@ function sessionKey(event: KeyboardEvent, session: Session) {
   }
 }
 
-function menuRename() {
+async function menuRename() {
   const session = menu.value?.session
   closeMenu()
   if (!session) return
-  const value = prompt('对话名称', session.title)
-  if (value !== null) void props.model.rename(session.id, value)
+  const value = await renameDialog.value?.ask({ label: '对话名称', initial: session.title })
+  if (value !== undefined) void props.model.rename(session.id, value)
 }
 
 function menuDelete() {
@@ -85,7 +87,7 @@ function menuDelete() {
 }
 
 async function startRename() {
-  if (editingTitle.value || !key.value) return
+  if (editingTitle.value || !current.value) return
   editingTitle.value = true
   await nextTick()
   const element = title.value
@@ -103,7 +105,7 @@ function finishRename(save: boolean) {
   editingTitle.value = false
   const value = title.value?.textContent ?? ''
   if (title.value) title.value.textContent = heading.value
-  if (save && key.value && value.trim() !== heading.value) void props.model.rename(key.value, value)
+  if (save && current.value && value.trim() !== heading.value) void props.model.rename(current.value.id, value)
 }
 
 function titleKey(event: KeyboardEvent) {
@@ -161,7 +163,9 @@ function listComposerKey(event: KeyboardEvent) {
         </div>
       </header>
       <ChatMessages :model="model" @navigate="emit('navigate', $event)" @visit="emit('visit', $event)" @save="emit('save', $event)" />
-      <div id="chat-status" class="status-line" role="status">{{ status }}</div>
+      <div id="chat-status" class="status-line" role="status">
+        {{ status }} <button v-if="needsSync" type="button" @click="model.reload">重新同步</button>
+      </div>
       <ChatComposer :model="model" :outline="outline" @visit="emit('visit', $event)" />
     </div>
     <div id="session-menu" ref="menuElement" class="session-menu" role="menu" aria-label="对话操作"
@@ -169,5 +173,6 @@ function listComposerKey(event: KeyboardEvent) {
       <button id="rename-session" type="button" role="menuitem" @click="menuRename">重命名</button>
       <button id="delete-session" type="button" role="menuitem" class="danger" @click="menuDelete">删除</button>
     </div>
+    <TextEntryDialog ref="renameDialog" />
   </section>
 </template>

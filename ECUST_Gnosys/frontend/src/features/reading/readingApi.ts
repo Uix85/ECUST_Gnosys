@@ -172,7 +172,9 @@ export function readingApi(bookId: string) {
       await request(`${base}/bookmarks/${encodeURIComponent(id)}`, { method: 'DELETE' })
     },
     async saveProgress(ref: SourceReference): Promise<void> {
-      await request(`${base}/state`, jsonRequest('PUT', sourcePayload(ref)))
+      // The Server resolves the text from this fingerprint and position.
+      const { quote, ...location } = sourcePayload(ref)
+      await request(`${base}/state`, { ...jsonRequest('PUT', location), keepalive: true })
     },
   }
 }
