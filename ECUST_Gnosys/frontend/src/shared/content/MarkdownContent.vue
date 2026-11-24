@@ -14,8 +14,9 @@ watch(() => props.text, async (text, _, onCleanup) => {
   }
   try {
     const { renderMarkdown } = await import('./markdown')
+    const rendered = await renderMarkdown(text)
     if (canceled) return
-    html.value = renderMarkdown(text)
+    html.value = rendered
     fallback.value = ''
   } catch {
     if (canceled) return

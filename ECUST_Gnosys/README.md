@@ -17,6 +17,29 @@ uv run dev.py
 uv run backend/reader/import_epub.py "/path/to/book.epub"
 ```
 
+### 新版前端与 Electron 开发窗口
+
+使用 Node.js 22.12+。先构建页面，再启动现有本地服务：
+
+```powershell
+npm --prefix frontend ci
+npm --prefix frontend run build
+uv run dev.py
+```
+
+在 <http://127.0.0.1:8123/preview/> 打开新版。正式入口在启动 Server 前设置 `$env:GNOSYS_FRONTEND='vue'` 即可使用同一套新版页面。清除该环境变量并重启 Server 可切回原入口。Git 回退基线为 `frontend-rework-baseline`。
+
+需要前端热更新时，在另一终端运行 `npm --prefix frontend run dev`，并在启动 Server 的终端设置 `$env:GNOSYS_UI_DEV='1'`。访问 FastAPI 的预览地址，业务请求和事件流继续走 FastAPI。
+
+Server 已运行时，可以在另一终端启动 Electron 开发窗口。默认页面为预览书库，地址可以用 `GNOSYS_DESKTOP_URL` 指定为本机回环 URL：
+
+```powershell
+npm --prefix desktop ci
+npm --prefix desktop start
+```
+
+Electron 启动时按需下载本机运行时。此开发入口由外部终端启动 Server 和 Agent，桌面安装与托管留在交付阶段。
+
 导入的书籍保存在 database/books/<书名>_data/，每本书的数据位于该目录的 book.db。导入时会从正文的
 `<h1>`-`<h6>` 抽出章节层级写入 `chapters.heading_json`；txt 源没有标题标签，由
 `backend/agent/tools/context.py` 的文本行模式兜底推断。

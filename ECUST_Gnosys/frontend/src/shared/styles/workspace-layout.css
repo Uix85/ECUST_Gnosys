@@ -1,0 +1,71 @@
+/* 桌面侧栏的拖拽手柄，窄屏隐藏。 */
+/* 两个手柄贴向正文所在的一侧，拖动期间全页使用缩放光标并暂停选择文本。 */
+.resize-handle{position:absolute;top:0;bottom:0;width:6px;z-index:8;cursor:col-resize;touch-action:none;background:transparent;outline:none}
+#nav-resize{right:0}
+#panel-resize{left:0}
+.panel-resizing,.panel-resizing *{cursor:col-resize!important;user-select:none!important}
+@media(max-width:800px){.resize-handle{display:none}}
+/* 阅读页标题、左侧功能栏和章节正文尺寸。 */
+.reading-header{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;padding:14px 22px 12px;border-bottom:1px solid var(--line);background:#fff;flex-shrink:0}
+.reading-heading{min-width:0;flex:1 1 300px}
+.reading-heading .eyebrow{margin:0 0 4px}
+.reading-heading h1{margin:0;font-size:24px;line-height:1.35;letter-spacing:-.4px;overflow-wrap:anywhere}
+.reading-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-left:auto}
+/* 固定宽度的功能栏参与主布局，设置入口前的自动外边距把它推到底部。 */
+.function-board{flex:0 0 var(--rail-width);width:var(--rail-width);min-width:0;max-width:var(--rail-width);display:flex;flex-direction:column;align-items:center;gap:7px;padding:8px 0;background:#f8fafc;border-right:1px solid var(--line);overflow-y:auto;overflow-x:hidden;resize:none}
+.function-top,.function-nav{display:flex;flex-direction:column;gap:5px;align-items:center;flex:none;width:100%}
+.function-divider{width:72%;height:1px;background:var(--line);margin:4px 0;flex:none}
+.rail-settings-divider{margin-top:auto}
+.function-board .rail-button,.function-board .icon-button{width:34px;height:34px;min-width:34px;min-height:34px;max-width:34px;max-height:34px;padding:0;border:0;background:transparent;border-radius:7px;display:grid;place-items:center;font-size:13px;color:var(--ink);flex:none}
+.function-board .rail-glyph{font:600 18px/1 ui-monospace,SFMono-Regular,Consolas,monospace}
+.function-board .icon-button svg{width:22px;height:22px}
+.function-board .rail-button:hover,.function-board .icon-button:hover{background:var(--blue-soft);color:var(--blue)}
+.function-board #toggle-semantic-rail[aria-pressed="false"]{color:var(--muted);opacity:.55}
+.reader-page .workspace{height:100vh;height:100dvh}
+/* 正文容器阻止滚动链传到外层，并为定位留出顶部空间。 */
+#reader-scroll{scroll-padding-top:18px;overscroll-behavior-y:contain}
+#chapter-view{padding:26px 38px 90px}
+/* 窄屏缩小正文页边距，章标题和排版控件可换行布局。 */
+@media(max-width:1200px){.reading-header{padding:12px 16px 10px;align-items:flex-start}.reading-heading h1{font-size:21px}#chapter-view{padding:22px 24px 70px}}
+@media(max-width:800px){.reading-header{padding:10px 12px}.reading-heading{flex:1 1 100%}.reading-controls{width:100%;justify-content:flex-start}}
+/* 目录、搜索命中和书签在窄侧栏内允许换行。 */
+/* 导航结果单独纵向滚动，允许列收窄，避免横向撑开侧栏。 */
+.nav-results{overflow-y:auto;overflow-x:hidden;min-width:0}
+.toc-row{min-width:0}
+.toc-row button{min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.search-result,.bookmark-row{min-width:0;overflow-wrap:anywhere}
+.search-result button{width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.search-result .search-hit{white-space:normal;text-align:left;line-height:1.55;padding:8px 10px}
+/* 高亮标签使用搜索结果的文本偏移由 搜索组件 插入。 */
+.search-hit mark{background:#ffe08a;color:inherit;padding:0 1px;border-radius:2px}
+.search-result small{overflow-wrap:anywhere}
+/* 书签标题用弹性宽度换行，删除按钮保持自身尺寸。 */
+.bookmark-row{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start}
+.bookmark-row button:first-child{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}
+.bookmark-row button:last-child{flex:none}
+/* 普通工作区预留顶部应用栏高度，阅读页由更具体的选择器使用满屏。 */
+:root{--appbar-height:64px}
+.appbar{height:var(--appbar-height)}
+.workspace{height:calc(100vh - var(--appbar-height));height:calc(100dvh - var(--appbar-height))}
+.appbar-left,.appbar-right{display:flex;align-items:center;gap:8px}
+.appbar-right{margin-left:auto}
+.reader-page .appbar{padding:0 16px}
+.icon-button{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);text-decoration:none;flex:none}
+.icon-button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.icon-button:hover{background:var(--blue-soft);border-color:#b5c9eb;color:var(--blue);text-decoration:none}
+@media(max-width:800px){
+ /* 小屏左栏避开功能栏，右栏最大宽度同样留出功能栏空间。 */
+ .reader-page .navigation{top:0;left:var(--rail-width)}
+ .reader-page .inspector{top:0;max-width:calc(100vw - var(--rail-width))}
+ .reader-page .reading{min-width:0}
+}
+.nav-footer .chapter-pager{display:flex;align-items:center;justify-content:center;gap:8px;padding:2px 6px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.nav-footer .pager-button{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--ink);flex:none}
+.nav-footer .pager-button svg{width:15px;height:15px}
+.nav-footer .pager-button:hover{background:var(--blue-soft);color:var(--blue)}
+.nav-footer .pager-button:disabled{opacity:.35;background:transparent}
+/* 为章号保留固定最小宽度，翻页时数字位数变化不会挤动按钮。 */
+.nav-footer #chapter-counter{min-width:64px;text-align:center;color:var(--muted);font-size:11px;white-space:nowrap}
+/* 标题和箭头大小读取 阅读组件 按目录深度设置的变量。 */
+.toc-row button:not(.toc-fold){font-size:var(--toc-title-size,13.5px)}
+.toc-row .toc-fold svg{display:block;width:var(--toc-fold-size,15.5px);height:var(--toc-fold-size,15.5px);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}

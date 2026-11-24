@@ -1,5 +1,5 @@
 import DOMPurify from 'dompurify'
-import hljs from 'highlight.js'
+import commonLanguages from 'highlight.js/lib/common'
 import katex from 'katex'
 import MarkdownIt from 'markdown-it'
 import texmath from 'markdown-it-texmath'
@@ -7,13 +7,15 @@ import 'highlight.js/styles/github.css'
 import 'katex/dist/katex.min.css'
 import 'markdown-it-texmath/css/texmath.css'
 
+let allLanguages: typeof commonLanguages | undefined
 const markdown = new MarkdownIt({
   html: false,
   linkify: true,
   breaks: false,
   highlight(code, language) {
-    return language && hljs.getLanguage(language)
-      ? hljs.highlight(code, { language, ignoreIllegals: true }).value
+    const engine = commonLanguages.getLanguage(language) ? commonLanguages : allLanguages
+    return language && engine?.getLanguage(language)
+      ? engine.highlight(code, { language, ignoreIllegals: true }).value
       : ''
   },
 })
@@ -23,9 +25,17 @@ markdown.use(texmath, {
   katexOptions: { throwOnError: false, strict: 'ignore', trust: false, maxExpand: 1000 },
 })
 
-export function renderMarkdown(text: string): string {
+export async function renderMarkdown(text: string): Promise<string> {
+  const env = {}
+  const tokens = markdown.parse(text, env)
+  if (!allLanguages && tokens.some(token => {
+    const language = token.type === 'fence' ? token.info.trim().split(/\s+/)[0] : ''
+    return language && !commonLanguages.getLanguage(language)
+  })) {
+    allLanguages = await import('highlight.js').then(module => module.default).catch(() => undefined)
+  }
   const box = document.createElement('div')
-  box.append(DOMPurify.sanitize(markdown.render(text), {
+  box.append(DOMPurify.sanitize(markdown.renderer.render(tokens, markdown.options, env), {
     RETURN_DOM_FRAGMENT: true,
     USE_PROFILES: { html: true, mathMl: true },
     ADD_ATTR: ['target'],

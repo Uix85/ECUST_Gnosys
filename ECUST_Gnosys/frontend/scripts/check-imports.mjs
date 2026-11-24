@@ -1,4 +1,5 @@
 import { readdir, readFile } from 'node:fs/promises'
+import { isBuiltin } from 'node:module'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
@@ -49,7 +50,7 @@ for await (const file of files(src)) {
   const scripts = sfc ? [sfc.script?.content ?? '', sfc.scriptSetup?.content ?? ''] : [source]
   for (const spec of scripts.flatMap(code => specifiers(code, file))) {
     const report = detail => errors.push(`${name}: ${spec} (${detail})`)
-    if (/^(?:node:|electron(?:\/|$))/.test(spec)) {
+    if (isBuiltin(spec) || /^electron(?:\/|$)/.test(spec)) {
       report('desktop and Node APIs are outside the renderer')
       continue
     }

@@ -1,0 +1,20 @@
+/* 对话消息中的可折叠执行过程以及工具状态。 */
+.chat-trace{margin:2px 0 10px;border:1px solid var(--line);border-radius:8px;background:#f8fafd;font-size:12px}
+.chat-trace summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;padding:7px 10px;color:var(--muted);font-size:11px}
+/* 隐藏浏览器原有折叠标记，再根据 details 的 open 属性绘制箭头。 */
+.chat-trace summary::-webkit-details-marker{display:none}
+.chat-trace summary::before{content:'▸';color:var(--muted);flex:none}
+.chat-trace[open] summary::before{content:'▾'}
+.chat-trace-body{border-top:1px solid var(--line);padding:8px 10px 10px}
+/* 执行过程保留原换行，长文本和工具清单分别限高滚动。 */
+.chat-trace-reasoning{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;color:var(--muted);font:inherit;font-size:11px;line-height:1.6}
+.chat-trace-tools{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:260px;overflow:auto}
+/* 工具列表按名称、参数、状态三列排列，错误可跨后两列显示。 */
+.chat-trace-tool{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 8px;align-items:start;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.chat-trace-tool-name{font:11px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--blue);white-space:nowrap}
+.chat-trace-tool-args{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+.chat-trace-tool-status{font-size:10px;color:var(--muted);white-space:nowrap}
+.chat-trace-tool.ok .chat-trace-tool-status{color:#15803d}
+.chat-trace-tool.error .chat-trace-tool-status,.chat-trace-tool.blocked .chat-trace-tool-status{color:#a32e37}
+.chat-trace-tool-error{grid-column:2 / -1;font-size:10px;color:#a32e37;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.chat-trace summary::before{transition:none}}

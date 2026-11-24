@@ -12,7 +12,7 @@ const props = defineProps<{
   error: string
   bookmarkRevision: number
 }>()
-const emit = defineEmits<{ navigate: [target: Position] }>()
+const emit = defineEmits<{ navigate: [target: Position, instant?: boolean] }>()
 const api = readingApi(props.bookId)
 const overrides = ref(new Map<string, boolean>())
 const childParents = computed(() => new Set(props.outline.map(item => item.parent_id)))
@@ -165,7 +165,7 @@ async function removeBookmark(item: Bookmark) {
       </template>
       <template v-else-if="selectedTab === 'search'">
         <div v-for="(hit, index) in hits" :key="index" class="search-result">
-          <button class="search-hit" type="button" @click="emit('navigate', hit)">
+          <button class="search-hit" type="button" @click="emit('navigate', hit, true)">
             <span v-if="hit.matchStart !== null && hit.matchLength > 0" class="search-excerpt">{{ hit.excerpt.slice(0, hit.matchStart) }}<mark>{{ hit.excerpt.slice(hit.matchStart, hit.matchStart + hit.matchLength) }}</mark>{{ hit.excerpt.slice(hit.matchStart + hit.matchLength) }}</span>
             <span v-else class="search-excerpt">{{ hit.excerpt }}</span>
           </button>
@@ -192,5 +192,6 @@ async function removeBookmark(item: Bookmark) {
         </button>
       </div>
     </footer>
+    <slot name="resize" />
   </aside>
 </template>

@@ -43,8 +43,10 @@ function splitParagraph(text: string) {
   return { short: short.join('\n').trim(), body: body.join('\n').trim() }
 }
 
-const preview = computed(() => editing.value ? '' :
-  note.value?.layer === 'L3' ? splitParagraph(draft.value).body : draft.value)
+const preview = computed(() => {
+  const text = editing.value ? (note.value?.content ?? '') : draft.value
+  return note.value?.layer === 'L3' ? splitParagraph(text).body : text
+})
 
 function labelFor(entry: NonNullable<typeof entries.value>['notes'][number]) {
   const parts = entry.layer === 'L3' ? splitParagraph(entry.content) : undefined

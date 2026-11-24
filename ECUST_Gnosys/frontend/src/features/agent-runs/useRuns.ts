@@ -4,6 +4,10 @@ import { subscribeEvents } from '../../shared/api/events'
 import { isRecord } from '../../shared/api/http'
 import { runsApi, type PendingRecord, type Run, type RunRequest } from './runsApi'
 
+// Keep connections available for Chat, reading and writes on the same HTTP origin.
+const maxStreams = 2
+const streaming = (status: string) => status === 'queued' || status === 'running'
+
 export function useRuns(bookId: string, notify: (message: string) => void, published: (targets: readonly NoteLocator[]) => void) {
   const api = runsApi(bookId)
   const runs = shallowRef<Run[]>([])
@@ -12,11 +16,19 @@ export function useRuns(bookId: string, notify: (message: string) => void, publi
   const watching = new Map<string, () => void>()
   const timers = new Map<string, ReturnType<typeof setTimeout>>()
   const reconciling = new Set<string>()
+  const delivered = new Set<string>()
   const lifetime = new AbortController()
   let listing: AbortController | undefined
+  let waitingPoll: ReturnType<typeof setTimeout> | undefined
 
   function report(cause: unknown) {
     if (!lifetime.signal.aborted) notify(cause instanceof Error ? cause.message : '任务操作失败')
+  }
+
+  function deliver(item: Run) {
+    if (!item.published.length || delivered.has(item.id)) return
+    delivered.add(item.id)
+    published(item.published)
   }
 
   async function refresh() {
@@ -27,11 +39,17 @@ export function useRuns(bookId: string, notify: (message: string) => void, publi
     try {
       const data = await api.list(controller.signal)
       if (controller.signal.aborted) return
+      const previous = new Map(runs.value.map(item => [item.id, item.status]))
       runs.value = data.runs
       pending.value = data.pending
       for (const item of data.runs) {
-        if (item.status === 'queued' || item.status === 'running') watch(item.id)
+        if (streaming(item.status)) watch(item.id)
         else if (item.status === 'canceling') void reconcile(item.id)
+        else if (streaming(previous.get(item.id) ?? '')) deliver(item)
+      }
+      clearTimeout(waitingPoll)
+      if (data.runs.some(item => streaming(item.status) && !watching.has(item.id))) {
+        waitingPoll = setTimeout(() => { void refresh() }, 1500)
       }
     } catch (cause) {
       if (!controller.signal.aborted) report(cause)
@@ -44,7 +62,7 @@ export function useRuns(bookId: string, notify: (message: string) => void, publi
     try {
       const item = await api.get(id, lifetime.signal)
       if (lifetime.signal.aborted) return
-      if (item.status === 'queued' || item.status === 'running') {
+      if (streaming(item.status)) {
         if (attempt === 0) watch(id)
         return
       }
@@ -55,7 +73,7 @@ export function useRuns(bookId: string, notify: (message: string) => void, publi
         }, 800))
         return
       }
-      if (item.published.length) published(item.published)
+      deliver(item)
       delete statuses.value[id]
       if (item.status === 'canceling') {
         runs.value = runs.value.map(previous => previous.id === id ? item : previous)
@@ -69,7 +87,7 @@ export function useRuns(bookId: string, notify: (message: string) => void, publi
   }
 
   function watch(id: string) {
-    if (lifetime.signal.aborted || watching.has(id)) return
+    if (lifetime.signal.aborted || watching.has(id) || watching.size >= maxStreams) return
     watching.set(id, subscribeEvents(api.eventPath(id), 0, {
       update(payload) {
         if (!isRecord(payload) || typeof payload.message !== 'string') throw new Error('无法识别任务事件')
@@ -123,6 +141,7 @@ export function useRuns(bookId: string, notify: (message: string) => void, publi
   onScopeDispose(() => {
     lifetime.abort()
     listing?.abort()
+    clearTimeout(waitingPoll)
     for (const close of watching.values()) close()
     for (const timer of timers.values()) clearTimeout(timer)
     watching.clear()

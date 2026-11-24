@@ -7,6 +7,9 @@ interface ReadingLocation {
   readonly chapter: Chapter
   readonly position: Position
   readonly navigationId: number
+  readonly anchor?: string
+  readonly bottom?: boolean
+  readonly instant?: boolean
 }
 
 export function useReading(bookId: string, notify: (message: string) => void) {
@@ -42,7 +45,7 @@ export function useReading(bookId: string, notify: (message: string) => void) {
     }
   }
 
-  async function navigate(target: Position): Promise<Position | undefined> {
+  async function navigate(target: Position, placement: { anchor?: string; bottom?: boolean; instant?: boolean } = {}): Promise<Position | undefined> {
     request?.abort()
     refreshRequest?.abort()
     const controller = new AbortController()
@@ -55,12 +58,14 @@ export function useReading(bookId: string, notify: (message: string) => void) {
         ? previous
         : await api.chapter(target.chapterIndex, controller.signal)
       if (request !== controller || controller.signal.aborted) return
-      const paragraphIndex = chapter.paragraphs.some(p => p.paragraph_index === target.paragraphIndex)
-        ? target.paragraphIndex
-        : (chapter.paragraphs[0]?.paragraph_index ?? 0)
+      const paragraphIndex = placement.bottom
+        ? (chapter.paragraphs.at(-1)?.paragraph_index ?? 0)
+        : chapter.paragraphs.some(p => p.paragraph_index === target.paragraphIndex)
+          ? target.paragraphIndex
+          : (chapter.paragraphs[0]?.paragraph_index ?? 0)
       const position = { chapterIndex: chapter.chapter_idx, paragraphIndex }
       visiblePosition.value = undefined
-      current.value = { chapter, position, navigationId: ++navigationId }
+      current.value = { chapter, position, navigationId: ++navigationId, ...placement }
       observe(position)
       return position
     } catch (cause) {
@@ -118,10 +123,12 @@ export function useReading(bookId: string, notify: (message: string) => void) {
   return {
     current: readonly(current), outline: readonly(outline), book: readonly(book), loading: readonly(loading),
     error: readonly(error), outlineError: readonly(outlineError), visiblePosition: readonly(visiblePosition),
-    loadBook, loadOutline, navigate, observe, bookmark, refreshChapter,
+    loadBook, loadOutline, navigate, observe, bookmark, refreshChapter, verifyReference: api.checkReference,
   }
 }
 
 function message(cause: unknown): string {
   return cause instanceof Error ? cause.message : '章节读取失败'
 }
+
+export type ReadingController = ReturnType<typeof useReading>

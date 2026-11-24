@@ -40,7 +40,7 @@ from agent.runs.loop import cancel_book_runs
 from db.schema import close_db
 from starlette.middleware.gzip import GZipMiddleware
 from api.versioned import include_legacy_router, include_versioned_router
-from api.frontend_shell import UI_ASSET_PREFIX, UI_DIST, ui_assets
+from api.frontend_shell import UI_ASSET_PREFIX, UI_DIST, ui_assets, vue_enabled
 
 app = FastAPI()
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # 应用根目录
@@ -151,6 +151,8 @@ PINNED_BOOK_IDS = [
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
 async def library_view(request: Request):
     """书库页面只返回静态壳；书目由版本化 API 提供。"""
+    if vue_enabled():
+        return _vue_page(request, "library", "书库", "/", release={"version": APP_VERSION, "changelog": CHANGELOG})
     return templates.TemplateResponse(request, "library.html", {
         "app_version": APP_VERSION,
         "changelog": CHANGELOG,
@@ -160,6 +162,8 @@ async def library_view(request: Request):
 # ── 设置页：读写 database/settings.db ──
 @app.get("/settings", response_class=HTMLResponse, include_in_schema=False)
 async def settings_view(request: Request):
+    if vue_enabled():
+        return _vue_page(request, "settings", "设置", "/settings")
     return templates.TemplateResponse(request, "settings.html", {})
 
 
@@ -297,6 +301,9 @@ async def read_chapter(request: Request, book_id: str, chapter_idx: int):
     chapters = _build_chapters(_get_toc_pages(book_id, book))
     if chapter_idx < 0 or chapter_idx >= len(chapters):
         raise HTTPException(status_code=404, detail="Chapter not found")
+    if vue_enabled():
+        return _vue_page(request, "reader", "阅读器", str(request.url.path),
+                         book_id=book_id, chapter_idx=chapter_idx, note_mode=False)
     return templates.TemplateResponse(request, "reader.html", {
         "book_id": book_id,
         "chapter_idx": chapter_idx,
@@ -311,6 +318,9 @@ async def notes_page(request: Request, book_id: str):
     if not book:
         raise HTTPException(status_code=404, detail="Book not found")
 
+    if vue_enabled():
+        return _vue_page(request, "reader", "阅读笔记", str(request.url.path),
+                         book_id=book_id, chapter_idx=0, note_mode=True)
     return templates.TemplateResponse(request, "reader.html", {
         "book_id": book_id, "chapter_idx": 0, "note_mode": True,
     })
@@ -321,8 +331,8 @@ def _vue_page(request: Request, page: str, title: str, legacy_url: str, **contex
     return templates.TemplateResponse(request, "vue_page.html", {
         "page": page,
         "title": title,
-        "route_prefix": "/preview",
-        "legacy_url": legacy_url,
+        "route_prefix": "/preview" if request.url.path.startswith("/preview/") else "",
+        "legacy_url": legacy_url if request.url.path.startswith("/preview/") else "",
         "assets": assets,
         **context,
     }, status_code=200 if assets else 503)

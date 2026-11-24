@@ -11,6 +11,10 @@ UI_ASSET_PREFIX = "/ui-assets/"
 VITE_DEV_ORIGIN = "http://127.0.0.1:5173"
 
 
+def vue_enabled() -> bool:
+    return os.environ.get("GNOSYS_FRONTEND") == "vue"
+
+
 def ui_assets() -> dict:
     if os.environ.get("GNOSYS_UI_DEV") == "1":
         return {

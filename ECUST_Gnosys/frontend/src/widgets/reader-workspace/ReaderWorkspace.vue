@@ -1,19 +1,33 @@
 <script setup lang="ts">
-import { computed, onMounted, onScopeDispose, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { paragraphTarget, sameNote, type NoteLocator, type NotesLayer } from '../../entities/notes'
-import { positionFromHash, positionHash, type Position } from '../../entities/source'
+import type { ParagraphReference } from '../../entities/source'
 import { RunsPane, useRuns, type RunRequest } from '../../features/agent-runs'
+import { ChatPane, useChat } from '../../features/chat'
 import { NotesPane, useNotes } from '../../features/notes'
-import { ChapterView, NavigationPane, useReading } from '../../features/reading'
+import { ReadingPreferences } from '../../features/preferences'
+import { ChapterView, NavigationPane, outlineReference, useReading } from '../../features/reading'
+import { HttpError, isRecord } from '../../shared/api/http'
 import SettingsIcon from '../../shared/ui/SettingsIcon.vue'
 import { useToast } from '../../shared/ui/useToast'
+import SidebarHandle from './SidebarHandle.vue'
+import InspectorTabs from './InspectorTabs.vue'
+import { useWorkspaceLayout } from './useWorkspaceLayout'
+import { useWorkspaceNavigation } from './useWorkspaceNavigation'
 
 const props = defineProps<{ bookId: string; initialChapter: number; prefix: string; noteMode: boolean }>()
 const toast = useToast()
 const { message } = toast
-const { current, outline, book, loading, error, outlineError, visiblePosition,
-  loadBook, loadOutline, navigate, observe, bookmark, refreshChapter } = useReading(props.bookId, toast.show)
+const reading = useReading(props.bookId, toast.show)
+const { current, outline, book, loading, error, outlineError, visiblePosition, observe, bookmark, refreshChapter } = reading
+const { open, openReference, followSource } = useWorkspaceNavigation(props, reading, toast.show)
 const notes = useNotes(props.bookId, toast.show)
+const chat = useChat(props.bookId, toast.show)
+const mentions = computed(() => outline.value.map(outlineReference))
+const layout = useWorkspaceLayout(props.noteMode)
+const { showOutline, showInspector, semantic, dragging, min, max, adjustable, widths, style } = layout
+const preferences = ref({ size: '18', line: '1.9' })
+const semanticLabel = computed(() => '段落旁注：' + (semantic.value ? '开' : '关'))
 const runs = useRuns(props.bookId, toast.show, targets => {
   const chapter = current.value?.chapter.chapter_idx
   if (targets.some(item => item.layer === 'L3' && item.target.chapter_idx === chapter)) void refreshChapter(chapter)
@@ -22,7 +36,6 @@ const runs = useRuns(props.bookId, toast.show, targets => {
 })
 const specType = ref('general')
 const panel = ref<'note' | 'chat' | 'runs'>('chat')
-const layers = [{ label: '全书层', id: 'L1' }, { label: '章节层', id: 'L2' }, { label: '语义层', id: 'L3' }, { label: '概念层', id: 'L4' }] as const
 const noteLabel = computed(() => {
   const currentNote = notes.note.value
   if (!currentNote) return ''
@@ -35,7 +48,12 @@ const noteLabel = computed(() => {
 })
 
 async function openNote(locator: NoteLocator) {
-  if (await notes.open(locator)) panel.value = 'note'
+  if (await notes.open(locator)) {
+    panel.value = 'note'
+    showInspector.value = true
+    return true
+  }
+  return false
 }
 
 function openLayer(layer: NotesLayer) {
@@ -50,15 +68,12 @@ function openLayer(layer: NotesLayer) {
   }
 }
 
-function chooseNotes() {
-  panel.value = 'note'
-  if (!notes.note.value) void openLayer('L1')
-}
-
-function chooseRuns() {
-  panel.value = 'runs'
+function choosePanel(next: 'chat' | 'note' | 'runs') {
+  if (next === 'chat' && panel.value !== 'chat') chat.showList()
+  panel.value = next
   showInspector.value = true
-  void runs.refresh()
+  if (next === 'note' && !notes.note.value) void openLayer('L1')
+  if (next === 'runs') void runs.refresh()
 }
 
 async function generate(input: Omit<RunRequest, 'spec_type'>) {
@@ -73,8 +88,41 @@ async function generate(input: Omit<RunRequest, 'spec_type'>) {
       void notes.open({ layer: 'L4', target: result.normalizedTarget }, true)
     }
   } catch (cause) {
+    if (input.layer === 'L4' && cause instanceof HttpError && isRecord(cause.details) &&
+        cause.details.action === 'confirm' && Array.isArray(cause.details.candidates)) {
+      const candidates = cause.details.candidates.filter((item: unknown): item is string => typeof item === 'string')
+      const term = candidates.length ? prompt(cause.message + '\n' + candidates.join(' / '), candidates[0]) : undefined
+      if (term?.trim() && term.trim() !== input.target?.term) {
+        const target = { ...input.target, term: term.trim() }
+        if (await openNote({ layer: 'L4', target })) await generate({ ...input, target })
+      }
+      return
+    }
     toast.show(cause instanceof Error ? cause.message : '任务提交失败')
   }
+}
+
+function addReferences(items: readonly ParagraphReference[]) {
+  if (panel.value !== 'chat') chat.newThread()
+  panel.value = 'chat'
+  showInspector.value = true
+  chat.addReferences(items)
+}
+
+async function explainConcept(items: readonly ParagraphReference[]) {
+  if (items.length !== 1) {
+    toast.show('解释概念时请只选一个段落内的术语')
+    return
+  }
+  const target = { ...paragraphTarget(items[0]), term: items[0].quote }
+  if (await openNote({ layer: 'L4', target })) await generate({ layer: 'L4', target })
+}
+
+async function saveExcerpt(message: { id: string; content: string }) {
+  if (!await openNote({ layer: 'chat', target: { message_id: message.id } })) return
+  notes.edit()
+  notes.update(message.content)
+  await notes.save()
 }
 
 function generateNote(locator: NoteLocator) {
@@ -87,50 +135,24 @@ function generateNote(locator: NoteLocator) {
   else void generate({ layer: locator.layer, target: locator.target })
 }
 const bookmarkRevision = ref(0)
-const narrow = window.matchMedia('(max-width: 800px)')
-const showOutline = ref(!narrow.matches)
-const showInspector = ref(!narrow.matches || props.noteMode)
-const updateLayout = () => {
-  showOutline.value = !narrow.matches
-  showInspector.value = !narrow.matches
-}
-narrow.addEventListener('change', updateLayout)
 const routeBack = () => location.pathname + location.search + location.hash
 async function addBookmark() {
   if (await bookmark()) bookmarkRevision.value++
 }
 
-async function open(target: Position, updateUrl: boolean) {
-  const position = await navigate(target)
-  if (!position) return
-  if (updateUrl && !props.noteMode) history.replaceState({}, '', `${props.prefix}/read/${encodeURIComponent(props.bookId)}/${position.chapterIndex}${positionHash(position)}`)
-  document.title = `${current.value?.chapter.title ?? '阅读器'} · Gnosys`
-}
-
-function restore() {
-  const chapter = current.value?.position.chapterIndex ?? props.initialChapter
-  void open(positionFromHash(location.hash, chapter), false)
-}
-
 onMounted(() => {
-  window.addEventListener('hashchange', restore)
-  void loadBook()
-  void loadOutline()
-  restore()
-  if (props.noteMode) chooseNotes()
-})
-onScopeDispose(() => {
-  narrow.removeEventListener('change', updateLayout)
-  window.removeEventListener('hashchange', restore)
+  void chat.init(!props.noteMode)
+  if (props.noteMode) choosePanel('note')
 })
 </script>
 
 <template>
-  <div class="workspace" :class="{ 'no-navigation': !showOutline, 'no-inspector': !showInspector }">
-    <aside class="function-board" aria-label="阅读功能区">
+  <div class="workspace" :class="{ 'no-navigation': !showOutline, 'no-inspector': !showInspector, 'hide-semantic': !semantic, 'panel-resizing': dragging }"
+       :style="{ ...style, '--reading-size': preferences.size + 'px', '--reading-line': preferences.line }" @click="followSource">
+    <aside id="function-board" class="function-board" aria-label="阅读功能区">
       <div class="function-top">
         <a class="icon-button rail-button" :href="prefix + '/'" aria-label="返回书库" title="返回书库"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg></a>
-        <button class="icon-button rail-button" aria-controls="navigation" :aria-expanded="showOutline" aria-label="左侧栏" title="左侧栏" @click="showOutline = !showOutline">
+        <button id="toggle-nav" class="icon-button rail-button" aria-controls="navigation" :aria-expanded="showOutline" aria-label="左侧栏" title="左侧栏" @click="showOutline = !showOutline">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
         </button>
         <button id="toggle-panel" class="icon-button rail-button" aria-controls="inspector" :aria-expanded="showInspector" aria-label="右侧栏" title="右侧栏" @click="showInspector = !showInspector"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
@@ -140,32 +162,36 @@ onScopeDispose(() => {
         <button id="add-bookmark" class="icon-button rail-button" aria-label="添加书签" title="添加书签" @click="addBookmark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></button>
         <button id="generate-semantic" class="icon-button rail-button" aria-label="生成语义层" title="生成语义层"
                 :disabled="!current" @click="current && generate({ layer: 'L3', chapter_idx: current.chapter.chapter_idx, mode: 'fill_missing' })"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg></button>
+        <button id="toggle-semantic-rail" class="icon-button rail-button" :aria-label="semanticLabel" :title="semanticLabel" :aria-pressed="semantic"
+                @click="semantic = !semantic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 8h8M8 12h6"/></svg></button>
       </div>
       <div class="function-divider rail-settings-divider"></div>
       <a class="icon-button rail-button" :href="prefix + '/settings?from=' + encodeURIComponent(routeBack())" aria-label="设置" title="设置"><SettingsIcon /></a>
     </aside>
     <NavigationPane :book-id="bookId" :outline="outline" :position="visiblePosition ?? current?.position"
                     :chapter-index="current?.chapter.chapter_idx" :chapter-count="current?.chapter.total ?? 0"
-                    :error="outlineError" :bookmark-revision="bookmarkRevision" @navigate="open($event, true)" />
+                    :error="outlineError" :bookmark-revision="bookmarkRevision" @navigate="(position, instant) => open(position, true, { instant })">
+      <template #resize><SidebarHandle side="nav" :width="widths.nav" :min="min" :max="max" :adjustable="adjustable"
+                                      @drag="dragging = $event" @width="(value, persist) => layout.width('nav', value, persist)" /></template>
+    </NavigationPane>
     <ChapterView :book-id="bookId" :chapter="current?.chapter" :position="current?.position"
-                 :navigation-id="current?.navigationId" :loading="loading" :error="error" @visible="observe"
-                 @semantic="showInspector = true; openNote({ layer: 'L3', target: paragraphTarget($event) })"
-                 @generate="generate({ layer: 'L3', paragraph_ref: paragraphTarget($event) })" />
+                 :navigation-id="current?.navigationId" :loading="loading" :error="error"
+                 :anchor="current?.anchor" :bottom="current?.bottom" :instant="current?.instant" :anchor-map="book?.anchorMap" @visible="observe"
+                 @semantic="openNote({ layer: 'L3', target: paragraphTarget($event) })"
+                 @generate="generate({ layer: 'L3', paragraph_ref: paragraphTarget($event) })"
+                 @chat="addReferences" @concept="explainConcept" @navigate="(position, anchor) => open(position, true, { anchor })"
+                 @edge="(position, bottom) => open(position, true, { bottom })">
+      <template #preferences><ReadingPreferences @change="preferences = $event" /></template>
+    </ChapterView>
     <aside id="inspector" class="inspector" aria-label="Agent 与阅读笔记">
-      <div class="tabbar" role="tablist" aria-label="辅助阅读面板">
-        <button role="tab" data-panel="chat" :aria-selected="panel === 'chat'" @click="panel = 'chat'">对话</button>
-        <div class="tab-dropdown">
-          <button role="tab" data-panel="note" :aria-selected="panel === 'note'" @click="chooseNotes">四层笔记</button>
-          <div class="layer-menu" role="menu" aria-label="笔记层级">
-            <button v-for="layer in layers" :key="layer.id" type="button" role="menuitem" :data-note-layer="layer.id"
-                    :aria-selected="(notes.note.value?.layer ?? 'L1') === layer.id" @click="openLayer(layer.id)">{{ layer.label }}</button>
-          </div>
-        </div>
-        <button role="tab" data-panel="runs" :aria-selected="panel === 'runs'" @click="chooseRuns">任务与待核稿</button>
-      </div>
+      <InspectorTabs :panel="panel" :layer="notes.note.value?.layer ?? 'L1'" @panel="choosePanel" @layer="openLayer" />
+      <ChatPane :hidden="panel !== 'chat'" :model="chat" :outline="mentions"
+                @navigate="open($event, true)" @visit="openReference" @save="saveExcerpt" />
       <NotesPane :hidden="panel !== 'note'" :book-id="bookId" :label="noteLabel" :model="notes" v-model:spec-type="specType"
                  @open="openNote" @generate="generateNote" @saved="$event.layer === 'L3' && refreshChapter($event.target.chapter_idx)" />
       <RunsPane :hidden="panel !== 'runs'" :model="runs" @navigate="open($event, true)" />
+      <SidebarHandle side="inspector" :width="widths.inspector" :min="min" :max="max" :adjustable="adjustable"
+                     @drag="dragging = $event" @width="(value, persist) => layout.width('inspector', value, persist)" />
     </aside>
   </div>
   <div id="toast" role="status" :hidden="!message">{{ message }}</div>

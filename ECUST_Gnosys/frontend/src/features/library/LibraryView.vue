@@ -79,7 +79,7 @@ function showRelease(event: MouseEvent) {
         <h2>{{ book.title }}</h2><p>{{ book.author || '作者未标注' }}</p>
         <div class="book-actions">
           <a :href="prefix + '/read/' + encodeURIComponent(book.id)">继续阅读</a>
-          <button class="delete-book danger" :disabled="deleting.has(book.id)" @click="remove(book)">删除</button>
+          <button class="delete-book danger" :data-book="book.id" :disabled="deleting.has(book.id)" @click="remove(book)">删除</button>
         </div>
       </div></article>
     </div>

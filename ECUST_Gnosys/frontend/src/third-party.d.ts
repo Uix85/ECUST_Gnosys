@@ -3,3 +3,8 @@ declare module 'markdown-it-texmath' {
   const plugin: (md: MarkdownIt, options: object) => void
   export default plugin
 }
+
+declare module 'highlight.js/lib/common' {
+  import hljs from 'highlight.js'
+  export default hljs
+}

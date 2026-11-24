@@ -1,0 +1,31 @@
+/* 右栏笔记层级菜单和编辑工具栏。 */
+.note-layer-current{color:var(--muted);font-size:11px;font-weight:600}
+.tab-dropdown{position:relative;display:flex;flex:1;min-width:0}
+/* 笔记层级菜单定位在标签下方，悬停或焦点进入时展开。 */
+.tab-dropdown>.layer-menu{position:absolute;top:100%;left:0;right:0;z-index:30;display:none;flex-direction:column;padding:5px;background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 7px 7px;box-shadow:0 12px 24px #182f4b1f}
+.tab-dropdown:hover>.layer-menu,.tab-dropdown:focus-within>.layer-menu{display:flex}
+.tab-dropdown .layer-menu button{display:block;flex:none;width:100%;padding:8px 10px;border:0;border-radius:5px;background:transparent;color:var(--ink);text-align:center;font-size:12px;font-weight:400;box-shadow:none}
+.tab-dropdown .layer-menu button:hover{background:var(--blue-soft);color:var(--blue)}
+.tab-dropdown .layer-menu button[aria-selected="true"]{background:var(--blue-soft);color:var(--blue);font-weight:600;box-shadow:none}
+.note-controls{padding:7px 10px;gap:5px}
+.note-controls button{font-size:10px;padding:4px 7px}
+.note-controls select{padding:3px 5px;font-size:11px;max-width:170px}
+/* 自动左边距将笔记列表按钮推到工具栏右侧。 */
+#note-list-toggle{margin-left:auto}
+.tabbar{min-width:0}
+.tabbar button{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.reading-header{border-bottom:2px solid var(--blue)}
+/* 字号与行距菜单的展开及选中样式。 */
+.reading-preferences{display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap}
+.reading-pref{position:relative}
+.reading-pref-button{border:1px solid var(--line);border-radius:7px;background:#fff;padding:4px 8px;font-size:12px;line-height:1.4;color:var(--ink);white-space:nowrap}
+.reading-pref-button::after{content:'▾';margin-left:4px;font-size:9px;color:var(--muted)}
+.reading-pref-button:hover,.reading-pref-button[aria-expanded="true"]{background:var(--blue-soft);border-color:#b5c9eb;color:var(--blue)}
+/* 排版选项列表浮在按钮下方，偏好组件 通过 open 类控制显示。 */
+.reading-pref-menu{position:absolute;top:calc(100% + 5px);right:0;z-index:50;display:none;min-width:88px;padding:4px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 26px #182f4b26}
+.reading-pref.open .reading-pref-menu{display:block}
+.reading-pref-option{display:block;width:100%;padding:6px 8px;border:0;border-radius:5px;background:transparent;color:var(--ink);text-align:center;font-size:12px;white-space:nowrap}
+.reading-pref-option:hover{background:var(--blue-soft);color:var(--blue)}
+/* aria-selected 驱动当前排版选项的视觉高亮。 */
+.reading-pref-option[aria-selected="true"]{background:var(--blue-soft);color:var(--blue);font-weight:600}
+@media(max-width:800px){.reading-preferences{width:100%;margin-left:0;justify-content:flex-start}}

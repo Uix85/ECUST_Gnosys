@@ -1,0 +1,14 @@
+:root{--sb-thumb:rgba(111,137,171,.62);--sb-thumb-hover:rgba(82,112,150,.78)}
+    /* 透明滑块仍保留滚动区域和滚动操作，scrolling 类只切换颜色。 */
+    *::-webkit-scrollbar { width:6px; height:6px; }
+    *::-webkit-scrollbar-track { background:transparent; }
+    *::-webkit-scrollbar-corner { background:transparent; }
+    *::-webkit-scrollbar-button { display:none; }
+    *::-webkit-scrollbar-thumb { background:transparent; border-radius:999px; }
+    .scrolling::-webkit-scrollbar-thumb { background:var(--sb-thumb); }
+    /* 不支持 WebKit 滚动条伪元素时使用标准的 scrollbar-color。 */
+    .scrolling::-webkit-scrollbar-thumb:hover { background:var(--sb-thumb-hover); }
+    @supports not selector(::-webkit-scrollbar) {
+        * { scrollbar-width:thin; scrollbar-color:transparent transparent; }
+        .scrolling { scrollbar-color:var(--sb-thumb) transparent; }
+    }

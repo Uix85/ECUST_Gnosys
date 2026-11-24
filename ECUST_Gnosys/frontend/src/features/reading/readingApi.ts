@@ -1,4 +1,4 @@
-import { sourcePayload, type Position, type SourceReference } from '../../entities/source'
+import { referencePayload, sourcePayload, type OutlineReference, type Position, type ReadingReference, type SourceReference } from '../../entities/source'
 import { isRecord, jsonRequest, request, requestJson } from '../../shared/api/http'
 
 export interface Paragraph {
@@ -27,6 +27,7 @@ export interface OutlineNode {
   readonly depth: number
   readonly end: number
   readonly path: readonly string[]
+  readonly fingerprint: string
 }
 
 export interface SearchHit extends Position {
@@ -66,7 +67,7 @@ function outlineNode(raw: unknown): OutlineNode {
   if (!isRecord(raw) ||
       typeof raw.id !== 'string' || typeof raw.title !== 'string' ||
       !index(raw.chapter_idx) || !index(raw.paragraph_index) || !index(raw.depth) || !index(raw.end) ||
-      !Array.isArray(raw.path) || !raw.path.every((item: unknown) => typeof item === 'string')) {
+      !Array.isArray(raw.path) || !raw.path.every((item: unknown) => typeof item === 'string') || typeof raw.fingerprint !== 'string') {
     throw new Error('Server 返回了无效的目录数据')
   }
   return {
@@ -78,6 +79,7 @@ function outlineNode(raw: unknown): OutlineNode {
     depth: raw.depth,
     end: raw.end,
     path: raw.path,
+    fingerprint: raw.fingerprint,
   }
 }
 
@@ -156,8 +158,9 @@ export function readingApi(bookId: string) {
         }
       })
     },
-    async checkReference(ref: SourceReference): Promise<Position> {
-      const raw = await requestJson(`${base}/reference/check`, jsonRequest('POST', { references: [sourcePayload(ref)] }))
+    async checkReference(ref: SourceReference | ReadingReference): Promise<Position> {
+      const payload = 'kind' in ref ? referencePayload(ref) : sourcePayload(ref)
+      const raw = await requestJson(`${base}/reference/check`, jsonRequest('POST', { references: [payload] }))
       return position(items(raw)[0])
     },
     async addBookmark(ref: SourceReference): Promise<void> {
@@ -171,5 +174,12 @@ export function readingApi(bookId: string) {
     async saveProgress(ref: SourceReference): Promise<void> {
       await request(`${base}/state`, jsonRequest('PUT', sourcePayload(ref)))
     },
+  }
+}
+
+export function outlineReference(node: OutlineNode): OutlineReference {
+  return {
+    kind: 'node', nodeId: node.id, chapterIndex: node.chapter_idx, paragraphIndex: node.paragraph_index,
+    fingerprint: node.fingerprint, label: node.path.join(' - '),
   }
 }

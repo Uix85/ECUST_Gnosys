@@ -8,6 +8,27 @@ export interface SourceReference extends Position {
   readonly quote: string
 }
 
+export interface ParagraphReference extends SourceReference {
+  readonly kind: 'selection'
+  readonly label: string
+  readonly valid?: boolean
+}
+
+export interface OutlineReference extends Position {
+  readonly kind: 'node'
+  readonly nodeId: string
+  readonly fingerprint: string
+  readonly label: string
+  readonly valid?: boolean
+}
+
+export type ReadingReference = ParagraphReference | OutlineReference
+
+export function referencePayload(ref: ReadingReference) {
+  if (ref.kind === 'selection') return sourcePayload(ref)
+  return { node_id: ref.nodeId, fingerprint: ref.fingerprint }
+}
+
 export function sourcePayload(ref: SourceReference) {
   return {
     chapter_idx: ref.chapterIndex,
