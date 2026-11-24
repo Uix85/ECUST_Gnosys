@@ -17,10 +17,13 @@
 .settings-foot .muted{font-size:12px}
 .settings-ok{color:#15803d}
 </style></head>
+{# Agent 设置页根据接口返回的字段定义构建表单，保存后回到原页面。 #}
 <body class="library-page">
+{# 在初始化时设置返回地址，使此链接与保存后的跳转对应。 #}
 <main class="settings-shell">
  <a id="settings-back" class="settings-back" href="/" title="返回">返回</a>
  <div class="library-top"><div><div class="eyebrow">SETTINGS</div><h1>设置</h1><p>设置和 API 密钥保存在项目目录的 <code>database/settings.db</code>，下一次 Agent 调用生效，无需重启。</p></div></div>
+ {# 表单由接口返回的字段动态填充，外部保存按钮通过 form 属性提交它。 #}
  <div id="status-line" class="muted" role="status"></div>
  <form id="settings-form"></form>
  <div class="settings-foot"><button class="primary" id="save" type="submit" form="settings-form">保存并返回</button><button id="reload" type="button">重新读取</button><span class="muted" id="saved-at"></span></div>
@@ -29,14 +32,18 @@
 <script>
 const form=document.getElementById('settings-form'),statusLine=document.getElementById('status-line'),
       savedAt=document.getElementById('saved-at'),paths=document.getElementById('paths');
+// 前端定义字段分组与顺序，后端提供字段类型、当前值和帮助信息。
 const GROUPS=[['连接',['AGENT_API_BASE_URL','AGENT_MODEL','AGENT_API_KEY','AGENT_SESSION_ID']],
               ['预算与超时',['AGENT_REQUEST_TIMEOUT','AGENT_MAX_REQUESTS','AGENT_MAX_TOOL_CALLS','AGENT_RUN_TIMEOUT','AGENT_MAX_RETRIES','AGENT_MAX_PARALLEL']],
               ['行为',['AGENT_DISABLE_THINKING']]];
+// 将字段值的来源转换成提示文字，后续提交时遍历已加载字段。
 const SOURCE={database:'来自 database/settings.db',default:'默认值'};
 let fields=[];
+// 优先显示结构化接口错误，非 JSON 响应回退为 HTTP 状态码。
 async function errorMessage(response){const data=await response.json().catch(()=>({}));return data.error?.message||data.detail||`HTTP ${response.status}`;}
 function row(f){
   const wrap=document.createElement('div');
+  // 布尔值在接口中以字符串传输，值为 1 时选中复选框。
   if(f.kind==='bool'){
     wrap.className='settings-row checkbox';
     const lab=document.createElement('label');lab.htmlFor='f-'+f.key;lab.textContent=f.label;
@@ -45,20 +52,25 @@ function row(f){
     if(f.help){const meta=document.createElement('div');meta.className='meta';meta.textContent=f.help;wrap.append(meta);}
     return wrap;
   }
+  // 标签和控件使用相同的键派生 ID，点击标签即可聚焦对应输入框。
   const lab=document.createElement('label');lab.htmlFor='f-'+f.key;lab.textContent=f.label;
   const input=document.createElement('input');
   input.id='f-'+f.key;
+  // 密钥使用密码框，数值字段用数字输入，整数和小数使用不同步长。
   input.type=f.kind==='secret'?'password':(f.kind==='int'||f.kind==='float'?'number':'text');
   if(f.kind==='int')input.step='1';
   if(f.kind==='float')input.step='any';
+  // 密钥输入总是空白，已设置状态使用后端提供的提示文本展示。
   input.value=f.kind==='secret'?'':(f.value??'');
   if(f.kind==='secret')input.placeholder=f.hint||'未设置';
   const meta=document.createElement('div');meta.className='meta';
+  // 帮助和来源提示独立可选，过滤空值后合为一行。
   meta.textContent=[f.help,SOURCE[f.source]].filter(Boolean).join(' · ');
   wrap.append(lab,input,meta);
   return wrap;
 }
 function render(data){
+  // 每次载入或保存后都按服务端最新字段重建分组表单。
   fields=data.items;form.replaceChildren();
   for(const [title,keys] of GROUPS){
     const card=document.createElement('section');card.className='settings-card';
@@ -66,13 +78,16 @@ function render(data){
     const p=document.createElement('p');p.className='hint';
     p.textContent=title==='连接'?'模型服务地址与凭据。密钥留空表示不修改，不会回显。':'单个 Agent 任务的预算设置。';
     card.append(p);
+    // 前端按预定顺序查找字段，只渲染本次接口实际返回的项。
     for(const key of keys){const f=fields.find(x=>x.key===key);if(f)card.append(row(f));}
     form.append(card);
   }
+  // ready 决定是否显示模型服务已就绪，也用于设置状态颜色。
   statusLine.textContent=data.ready?`已配置：${data.model} @ ${data.base_url}`:'尚未配置 API 密钥，Agent 功能不可用';
   statusLine.className=data.ready?'settings-ok':'';
   paths.textContent='设置数据库：'+data.settings_db;
 }
+// 优先采用 from 参数，其次取同源来源页，保留阅读位置所在的 URL 片段。
 function settingsReturnTarget(){
   let target=new URLSearchParams(location.search).get('from')||'';
   if(!target&&document.referrer){
@@ -80,31 +95,40 @@ function settingsReturnTarget(){
   }
   try {
     const url=new URL(target||'/',location.origin);
+    // 只允许返回同源页面，同时避免再次进入设置页。
     if(url.origin!==location.origin||url.pathname.startsWith('/settings'))return '/';
     return url.pathname+url.search+url.hash;
   } catch(e) { return '/'; }
 }
 async function load(){
+  // GET 读取字段定义和状态，成功后立即重新渲染。
   const r=await fetch('/api/v1/settings');if(!r.ok)throw new Error(await errorMessage(r));render(await r.json());
 }
+// 空密钥字段从请求中省略，使原有密钥继续生效。
 form.addEventListener('submit',async e=>{
+  // 收集输入值后发送 JSON，阻止浏览器按默认表单提交导航。
   e.preventDefault();const values={};
   for(const f of fields){
     const el=document.getElementById('f-'+f.key);if(!el)continue;
+    // 复选框的布尔值转换为接口约定的 1 或 0，其余可编辑值以字符串提交。
     if(f.kind==='bool')values[f.key]=el.checked?'1':'0';
     else if(f.kind==='secret'){if(el.value.trim())values[f.key]=el.value.trim();}
     else values[f.key]=el.value;
   }
+  // 保存期间禁用按钮，避免重复发送请求。
   document.getElementById('save').disabled=true;
   try{
+    // 用 PUT 提交 values，接口返回更新后的完整设置状态。
     const r=await fetch('/api/v1/settings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({values})});
     const data=await r.json();
     if(!r.ok)throw new Error(data.error?.message||data.detail||'保存失败');
+    // 更新保存提示后返回原页面，失败时留在表单显示错误。
     render(data);savedAt.textContent='已保存 '+new Date().toLocaleTimeString();
     location.assign(settingsReturnTarget());
   }catch(err){statusLine.className='';statusLine.textContent='保存失败：'+err.message;}
   finally{document.getElementById('save').disabled=false;}
 });
+// 重新读取和首次加载共用同一个函数，各自显示对应的失败提示。
 document.getElementById('reload').onclick=()=>load().catch(e=>statusLine.textContent=e.message);
 load().catch(e=>statusLine.textContent='读取设置失败：'+e.message);
 (function(){
