@@ -8,6 +8,15 @@ export interface SourceReference extends Position {
   readonly quote: string
 }
 
+export function sourcePayload(ref: SourceReference) {
+  return {
+    chapter_idx: ref.chapterIndex,
+    paragraph_index: ref.paragraphIndex,
+    fingerprint: ref.fingerprint,
+    quote: ref.quote,
+  }
+}
+
 export function positionFromHash(hash: string, fallbackChapter: number): Position {
   const match = /^#source=(\d+):(\d+)$/.exec(hash)
   if (match) {

@@ -356,6 +356,14 @@ async def preview_reader(request: Request, book_id: str, chapter_idx: int):
     return _vue_page(request, "reader", "阅读器", f"/read/{encoded_book}/{chapter_idx}",
                      book_id=book_id, chapter_idx=chapter_idx, note_mode=False)
 
+
+@app.get("/preview/notes/{book_id}", response_class=HTMLResponse, include_in_schema=False)
+async def preview_notes(request: Request, book_id: str):
+    if not load_book_cached(book_id):
+        raise HTTPException(status_code=404, detail="Book not found")
+    return _vue_page(request, "reader", "阅读笔记", f"/notes/{urllib.parse.quote(book_id, safe='')}",
+                     book_id=book_id, chapter_idx=0, note_mode=True)
+
 # ── 整章 AJAX API GET /api/full_chapter/{book_id}/{chapter_idx} ──
 @app.get("/api/full_chapter/{book_id}/{chapter_idx}", include_in_schema=False)
 async def api_full_chapter(book_id: str, chapter_idx: int):

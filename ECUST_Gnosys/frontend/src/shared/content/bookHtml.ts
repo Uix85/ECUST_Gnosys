@@ -1,11 +1,12 @@
 import DOMPurify from 'dompurify'
 
-export function renderBookHtml(html: string, bookId: string): string {
+export function renderBookHtml(html: string, bookId: string, standalone = false): string {
   const fragment = DOMPurify.sanitize(html, {
     RETURN_DOM_FRAGMENT: true,
     FORBID_TAGS: ['style', 'iframe', 'form'],
   })
   for (const image of fragment.querySelectorAll('img[src]')) {
+    if (standalone) image.classList.add('book-image')
     const source = image.getAttribute('src') ?? ''
     if (!source || /^(?:https?:|\/)/i.test(source)) continue
     const name = source.split('/').pop()
