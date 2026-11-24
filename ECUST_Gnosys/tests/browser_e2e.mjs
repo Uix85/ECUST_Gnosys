@@ -226,18 +226,19 @@ const concurrentRuns=await page.evaluate(async()=>{
     };
     const headers={'Content-Type':'application/json'};
     const base='/api/v1/agent/'+encodeURIComponent(bookId)+'/runs';
-    await fetch('/__qa/model',{method:'POST',headers,body:JSON.stringify({delay:.3})});
+    await fetch('/__qa/model',{method:'POST',headers,body:JSON.stringify({delay:.65})});
     const jobs=[{layer:'L1',target:{}},{layer:'L2',target:{chapter_idx:0}},{layer:'L2',target:{chapter_idx:1}}];
     const rows=await Promise.all(jobs.map(async job=>(await fetch(base,{
         method:'POST',headers,body:JSON.stringify({...job,spec_type:'general'})
     })).json()));
+    document.querySelector('#refresh-runs').click();
     return rows.map(row=>row.id).filter(Boolean);
 });
 if(concurrentRuns){
     assert.equal(concurrentRuns.length,3);
-    await page.click('#refresh-runs');
     await page.waitForFunction(ids=>ids.every(id=>document.querySelector('#run-'+id+' header')?.textContent.includes('completed')),
-        concurrentRuns,{timeout:25000});
+        concurrentRuns,{timeout:40000});
+    await page.waitForFunction(()=>window.__qaRunStreams.open===0);
     assert.deepEqual(await page.evaluate(()=>({...window.__qaRunStreams})),{open:0,peak:2});
     pass('并发任务 SSE 连接限额和终态刷新',true);
 }

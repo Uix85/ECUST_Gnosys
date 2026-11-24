@@ -74,9 +74,9 @@ uv run python tests/browser_server.py
 ego-browser nodejs < tests/browser_e2e.mjs
 ```
 
-浏览器报告和桌面视口截图保存在 [docs/acceptance](docs/acceptance/)（脚本同时写入 `/tmp`）。更完整的逐项结果见 [验收记录](docs/implementation_acceptance.md)。
+浏览器脚本默认把当次报告和截图写到 `/tmp`。旧版留存截图见 [docs/acceptance](docs/acceptance/)，旧版逐项结果见 [验收记录](docs/implementation_acceptance.md)。
 
-浏览器脚本使用本地确定性模型替身，不调用真实模型；当前验收覆盖 390/1024/1440 像素视口、页面内任务失败重试/取消/待核稿采纳，以及临时书籍导入和删除。
+复跑新版页面时，先执行 `npm --prefix frontend run build`，在启动测试 Server 的终端设置 `GNOSYS_FRONTEND=vue`（PowerShell 用 `$env:GNOSYS_FRONTEND='vue'`），再运行同一浏览器脚本。浏览器脚本使用本地确定性模型替身。新版验收覆盖 390/1024/1440 像素视口，以及阅读、笔记、Chat、Agent 任务和书库等操作。见 [前端重做验收报告](docs/前端重做验收报告.md)。
 
 原有无模型自检仍可单独运行：
 
