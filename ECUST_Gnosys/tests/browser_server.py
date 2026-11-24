@@ -35,4 +35,4 @@ async def configure_fake_model(body: dict = Body(...)):
 print('QA_BOOK='+fake_model.BOOK_ID,flush=True)
 if __name__=='__main__':
  import uvicorn
- uvicorn.run(app,host='127.0.0.1',port=8137)
+ uvicorn.run(app,host='127.0.0.1',port=int(os.environ.get('GNOSYS_QA_PORT', '8137')))

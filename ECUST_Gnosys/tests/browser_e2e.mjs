@@ -4,12 +4,25 @@ const fs = await import('node:fs/promises');
 const testConfig=globalThis.GNOSYS_TEST || {};
 const task = testConfig.spaceId ? await taskSpace(testConfig.spaceId) : await taskSpace('Gnosys browser E2E');
 const page = task.page('p1'), origin = testConfig.origin || 'http://127.0.0.1:8137';
-const results = [], report = testConfig.report || '/tmp/gnosys-browser-e2e.json';
-const uploadFixture='/tmp/端到端导入样书.txt';
+const files = testConfig.outputDir || '/tmp';
+const results = [], report = testConfig.report || files + '/gnosys-browser-e2e.json';
+await fs.mkdir(files,{recursive:true});
+const uploadFixture=files+'/端到端导入样书.txt';
 await fs.writeFile(uploadFixture,'端到端导入样书\n第一章 临时测试\n这是只在浏览器验收中使用的本地样书。');
 function pass(name, evidence) { results.push({name, status:'passed', evidence}); console.log('PASS ' + name); }
 async function visible(selector) { await page.waitForSelector(selector, {state:'visible'}); }
-async function ready() { await page.waitForFunction(() => window.GNOSYS?.ready && document.querySelector('#chapter-content[aria-busy=false]') && document.querySelectorAll('.source').length > 0); }
+async function ready() {
+    await page.waitForFunction(() => document.querySelector('#chapter-content[aria-busy=false] .source') &&
+      (window.GNOSYS?.ready || document.querySelector('#gnosys-app[data-page="reader"]')));
+}
+async function enterChat() {
+    await page.click('[data-panel=chat]');
+    if(await page.evaluate(()=>document.querySelector('#chat-thread-view').hidden)) {
+        await visible('.session-item >> nth=0');
+        await page.click('.session-item >> nth=0');
+    }
+    await visible('#chat-input');
+}
 async function selectNoteLayer(layer) {
     await page.click('[data-panel="note"]');
     await page.click(`[data-note-layer="${layer}"]`);
@@ -40,6 +53,11 @@ async function viewport(width, height=980) {
 }
 await page.cdp('Page.addScriptToEvaluateOnNewDocument',{source:'window.__qaErrors=[];addEventListener("error",e=>window.__qaErrors.push(e.message));addEventListener("unhandledrejection",e=>window.__qaErrors.push(String(e.reason)));'});
 await page.goto(origin+'/');
+const fixture = await page.fetch('/__qa/model', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({approve:true,fail:false,delay:.08}),
+});
+assert.equal(fixture.status,200,'必须使用 tests/browser_server.py 的离线临时书库');
 await viewport(1440);
 console.log(await page.snapshot());
 await page.fill('#library-search','没有这本书');
@@ -93,7 +111,7 @@ await page.click('#send-chat');
 await page.waitForFunction(()=>document.querySelector('.message.assistant .message-role')?.textContent.includes('completed'),undefined,{timeout:15000});
 let rendered=await page.evaluate(()=>({table:!!document.querySelector('.message table'),nested:!!document.querySelector('.message ul ul'),math:!!document.querySelector('.message .katex'),highlight:!!document.querySelector('.message .hljs-number'),checked:document.querySelector('.message input[type=checkbox]')?.checked,source:!!document.querySelector('.message a[href="#source=0:3"]')}));
 assert.ok(Object.values(rendered).every(Boolean),JSON.stringify(rendered));pass('流式对话及完整 Markdown',rendered);
-await page.click('.message.assistant a[href="#source=0:3"]');await page.waitForFunction(()=>location.hash==='#source=0:3');
+await page.click('.message.assistant a[href="#source=0:3"] >> nth=-1');await page.waitForFunction(()=>location.hash==='#source=0:3');
 pass('对话来源可点击返回原文',await page.evaluate(()=>location.hash));
 await page.evaluate(()=>{window.__copied='';Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.__copied=text;}}});});
 await page.click('.message.assistant .message-actions button >> nth=0');
@@ -102,7 +120,7 @@ await page.click('.message.assistant .message-actions button >> nth=1');
 await page.waitForFunction(()=>document.querySelector('#note-target').textContent==='对话摘记'&&document.querySelector('#note-save-state').textContent==='已保存');
 assert.ok(await page.evaluate(()=>document.querySelector('#note-editor').value.includes('公式：')));
 pass('Agent 回答复制并保存为对话摘记',true);
-await page.click('[data-panel=chat]');
+await enterChat();
 await page.fill('#chat-input','继续说明');await page.press('#chat-input','Enter');
 await page.waitForFunction(()=>document.querySelectorAll('.message.assistant').length===3&&!document.querySelector('#send-chat').disabled,undefined,{timeout:15000});
 await page.reload();await ready();await page.waitForFunction(()=>document.querySelectorAll('.message.assistant').length===3);
@@ -113,14 +131,19 @@ await page.reload();await ready();await page.waitForFunction(()=>{const rows=[..
 const resumed=await page.evaluate(()=>{const rows=[...document.querySelectorAll('.message.assistant')];return {count:rows.length,analysis:(rows.at(-1)?.textContent.match(/阅读分析/g)||[]).length,formula:rows.at(-1)?.textContent.includes('公式')}});
 assert.equal(resumed.count,4);assert.equal(resumed.analysis,1);assert.equal(resumed.formula,true);pass('流式中刷新后续接且内容不重复',resumed);
 
-const security=await page.evaluate(()=>{const box=document.createElement('div');box.innerHTML=renderMarkdown('<img src=x onerror="window.__xss=1">\n\n[x](javascript:alert(1))\n\n<svg onload=alert(1)></svg>\n\n~~删除~~\n\n> 引用\n\n$$x^2$$\n\n```js\nconst x = 1\n');return {unsafe:!!box.querySelector('script,iframe,svg,[onerror],[onload],a[href^="javascript:"]'),strike:!!box.querySelector('s'),quote:!!box.querySelector('blockquote'),math:!!box.querySelector('.katex'),unfinishedCode:!!box.querySelector('pre code')};});
+await selectNoteLayer('L1');
+await page.click('#edit-note');
+await page.fill('#note-editor','<img src=x onerror="window.__xss=1">\n\n[x](javascript:alert(1))\n\n<svg onload=alert(1)></svg>\n\n~~删除~~\n\n> 引用\n\n$$x^2$$\n\n```js\nconst x = 1\n');
+await page.click('#save-note');
+await visible('#note-preview .katex');
+const security=await page.evaluate(()=>{const box=document.querySelector('#note-preview');return {unsafe:!!box.querySelector('script,iframe,svg,[onerror],[onload],a[href^="javascript:"]'),strike:!!box.querySelector('s'),quote:!!box.querySelector('blockquote'),math:!!box.querySelector('.katex'),unfinishedCode:!!box.querySelector('pre code')};});
 assert.equal(security.unsafe,false);assert.ok(security.strike&&security.quote&&security.math&&security.unfinishedCode);pass('危险 HTML/链接与未闭合代码块',security);
 
 await selectNoteLayer('L1');await page.click('#edit-note');await page.fill('#note-editor','## E2E 手工笔记\n\n- 原文依据\n- 读者记录');await page.click('#save-note');
 await page.waitForFunction(()=>document.querySelector('#note-save-state').textContent==='已保存');
 await page.click('#edit-note');assert.ok((await page.evaluate(()=>document.querySelector('#note-preview').textContent)).includes('E2E 手工笔记'));
-const noteDownload=page.waitForEvent('download');await page.click('#export-note');const noteFile=await noteDownload;await noteFile.saveAs('/tmp/gnosys-e2e-note.md');assert.ok((await fs.readFile('/tmp/gnosys-e2e-note.md','utf8')).includes('E2E 手工笔记'));
-pass('笔记编辑、预览、保存与 Markdown 导出','/tmp/gnosys-e2e-note.md');
+const noteDownload=page.waitForEvent('download');await page.click('#export-note');const noteFile=await noteDownload;await noteFile.saveAs(files+'/gnosys-e2e-note.md');assert.ok((await fs.readFile(files+'/gnosys-e2e-note.md','utf8')).includes('E2E 手工笔记'));
+pass('笔记编辑、预览、保存与 Markdown 导出',files+'/gnosys-e2e-note.md');
 
 await page.click('#generate-note');
 await waitRun('L1');
@@ -129,11 +152,11 @@ await selectNoteLayer('L1');
 
 // Actual concurrent save through another client: the UI must retain unsaved input.
 await page.click('#edit-note');await page.fill('#note-editor','浏览器仍未保存的修改');
-await page.evaluate(async()=>{const base='/api/v1/workspace/'+encodeURIComponent(GNOSYS.bookId),n=await(await fetch(base+'/note/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({layer:'L1'})})).json();await fetch(base+'/note',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({layer:'L1',content:'另一个窗口保存',baseline:{revision:n.revision,content:n.content,legacy_version:n.legacy_version||''}})});});
-const conflictDownload=page.waitForEvent('download');await page.click('#save-note');const conflict=await conflictDownload;await conflict.saveAs('/tmp/gnosys-e2e-conflict.md');
+await page.evaluate(async()=>{const base='/api/v1/workspace/'+encodeURIComponent(document.querySelector('#gnosys-app')?.dataset.bookId ?? window.GNOSYS.bookId),n=await(await fetch(base+'/note/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({layer:'L1'})})).json();await fetch(base+'/note',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({layer:'L1',content:'另一个窗口保存',baseline:{revision:n.revision,content:n.content,legacy_version:n.legacy_version||''}})});});
+const conflictDownload=page.waitForEvent('download');await page.click('#save-note');const conflict=await conflictDownload;await conflict.saveAs(files+'/gnosys-e2e-conflict.md');
 assert.equal(await page.evaluate(()=>document.querySelector('#note-editor').value),'浏览器仍未保存的修改');
 assert.ok((await page.evaluate(()=>document.querySelector('#note-save-state').textContent)).includes('冲突'));
-pass('并发保存冲突保留输入并导出备份','/tmp/gnosys-e2e-conflict.md');
+pass('并发保存冲突保留输入并导出备份',files+'/gnosys-e2e-conflict.md');
 // Discard only the QA draft through the UI's explicit dialog.
 await page.evaluate(()=>window.confirm=()=>true);
 await selectNoteLayer('L2');
@@ -155,23 +178,23 @@ await page.click('#next');await page.waitForFunction(()=>document.querySelector(
 await selectNoteLayer('L2');
 await page.evaluate(async()=>fetch('/__qa/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fail:true})}));
 await page.click('#generate-note');await waitRun('L2','failed');
-const runsBeforeRetry=await page.evaluate(async()=> (await (await fetch('/api/v1/agent/'+encodeURIComponent(GNOSYS.bookId)+'/runs')).json()).items.map(x=>x.id));
+const runsBeforeRetry=await page.evaluate(async()=> (await (await fetch('/api/v1/agent/'+encodeURIComponent(document.querySelector('#gnosys-app')?.dataset.bookId ?? window.GNOSYS.bookId)+'/runs')).json()).items.map(x=>x.id));
 await page.evaluate(async()=>fetch('/__qa/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fail:false,approve:true})}));
 await page.evaluate(()=>{const card=[...document.querySelectorAll('#runs-list .run-card')].find(x=>x.querySelector('header')?.textContent.includes('L2 · failed'));card.querySelector('button').click();});
-await page.waitForFunction(async(before)=>{const items=(await(await fetch('/api/v1/agent/'+encodeURIComponent(GNOSYS.bookId)+'/runs')).json()).items;return items.some(x=>!before.includes(x.id)&&x.layer==='L2'&&x.request.target.chapter_idx===1);},runsBeforeRetry,{timeout:15000});
-const retriedRunId=await page.evaluate(async(before)=>{const items=(await(await fetch('/api/v1/agent/'+encodeURIComponent(GNOSYS.bookId)+'/runs')).json()).items;return items.find(x=>!before.includes(x.id)&&x.layer==='L2'&&x.request.target.chapter_idx===1)?.id;},runsBeforeRetry);
+await page.waitForFunction(async(before)=>{const items=(await(await fetch('/api/v1/agent/'+encodeURIComponent(document.querySelector('#gnosys-app')?.dataset.bookId ?? window.GNOSYS.bookId)+'/runs')).json()).items;return items.some(x=>!before.includes(x.id)&&x.layer==='L2'&&x.request.target.chapter_idx===1);},runsBeforeRetry,{timeout:15000});
+const retriedRunId=await page.evaluate(async(before)=>{const items=(await(await fetch('/api/v1/agent/'+encodeURIComponent(document.querySelector('#gnosys-app')?.dataset.bookId ?? window.GNOSYS.bookId)+'/runs')).json()).items;return items.find(x=>!before.includes(x.id)&&x.layer==='L2'&&x.request.target.chapter_idx===1)?.id;},runsBeforeRetry);
 assert.ok(retriedRunId);
 await page.waitForFunction(id=>document.querySelector('#run-'+id)?.querySelector('header')?.textContent.includes('L2 · completed'),retriedRunId,{timeout:15000});
 await page.waitForTimeout(300); // Let the completed-run handler finish reopening its note.
 pass('章节任务失败后从任务面板重试','completed');
 await page.evaluate(async()=>fetch('/__qa/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({delay:.4,approve:true,fail:false})}));
 await selectNoteLayer('L2');await page.waitForFunction(()=>!document.querySelector('#note-panel').hidden);
-const runsBeforeCancel=await page.evaluate(async()=> (await (await fetch('/api/v1/agent/'+encodeURIComponent(GNOSYS.bookId)+'/runs')).json()).items.map(x=>x.id));
+const runsBeforeCancel=await page.evaluate(async()=> (await (await fetch('/api/v1/agent/'+encodeURIComponent(document.querySelector('#gnosys-app')?.dataset.bookId ?? window.GNOSYS.bookId)+'/runs')).json()).items.map(x=>x.id));
 await page.click('#generate-note');
-await page.waitForFunction(async(before)=>{const items=(await(await fetch('/api/v1/agent/'+encodeURIComponent(GNOSYS.bookId)+'/runs')).json()).items;return items.some(x=>!before.includes(x.id)&&x.layer==='L2'&&x.status==='running');},runsBeforeCancel,{timeout:10000});
-const cancelRunId=await page.evaluate(async(before)=>{const items=(await(await fetch('/api/v1/agent/'+encodeURIComponent(GNOSYS.bookId)+'/runs')).json()).items;return items.find(x=>!before.includes(x.id)&&x.layer==='L2'&&x.status==='running')?.id;},runsBeforeCancel);
+await page.waitForFunction(async(before)=>{const items=(await(await fetch('/api/v1/agent/'+encodeURIComponent(document.querySelector('#gnosys-app')?.dataset.bookId ?? window.GNOSYS.bookId)+'/runs')).json()).items;return items.some(x=>!before.includes(x.id)&&x.layer==='L2'&&x.status==='running');},runsBeforeCancel,{timeout:10000});
+const cancelRunId=await page.evaluate(async(before)=>{const items=(await(await fetch('/api/v1/agent/'+encodeURIComponent(document.querySelector('#gnosys-app')?.dataset.bookId ?? window.GNOSYS.bookId)+'/runs')).json()).items;return items.find(x=>!before.includes(x.id)&&x.layer==='L2'&&x.status==='running')?.id;},runsBeforeCancel);
 await page.evaluate(id=>document.querySelector('#run-'+id+' button')?.click(),cancelRunId);
-await page.waitForFunction(async(id)=>{const item=await(await fetch('/api/v1/agent/'+encodeURIComponent(GNOSYS.bookId)+'/runs/'+id)).json();return item.status==='canceled';},cancelRunId,{timeout:10000});
+await page.waitForFunction(async(id)=>{const item=await(await fetch('/api/v1/agent/'+encodeURIComponent(document.querySelector('#gnosys-app')?.dataset.bookId ?? window.GNOSYS.bookId)+'/runs/'+id)).json();return item.status==='canceled';},cancelRunId,{timeout:10000});
 await page.evaluate(async()=>fetch('/__qa/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({delay:.015,approve:true,fail:false})}));
 pass('运行中的章节任务可从页面取消',cancelRunId);
 await page.evaluate(async()=>fetch('/__qa/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({approve:false})}));
@@ -185,15 +208,50 @@ await page.waitForFunction(()=>document.querySelector('#pending-list').children.
 await page.evaluate(async()=>fetch('/__qa/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({approve:true,fail:false})}));
 pass('待核稿在页面预览后由读者采纳',await page.evaluate(()=>document.querySelector('#pending-list').children.length));
 
-await page.click('[data-panel=chat]');const previous=await page.evaluate(()=>document.querySelectorAll('.message.assistant').length);
+const concurrentRuns=await page.evaluate(async()=>{
+    const bookId=document.querySelector('#gnosys-app')?.dataset.bookId;
+    if(!bookId)return null;
+    const qa=window.__qaRunStreams={open:0,peak:0};
+    const Base=window.EventSource;
+    window.EventSource=class extends Base {
+        constructor(...args){
+            super(...args);
+            this.qaRun=/\/runs\/[^/]+\/events/.test(this.url);
+            if(this.qaRun){qa.open++;qa.peak=Math.max(qa.peak,qa.open);}
+        }
+        close(){
+            if(this.qaRun){qa.open--;this.qaRun=false;}
+            super.close();
+        }
+    };
+    const headers={'Content-Type':'application/json'};
+    const base='/api/v1/agent/'+encodeURIComponent(bookId)+'/runs';
+    await fetch('/__qa/model',{method:'POST',headers,body:JSON.stringify({delay:.3})});
+    const jobs=[{layer:'L1',target:{}},{layer:'L2',target:{chapter_idx:0}},{layer:'L2',target:{chapter_idx:1}}];
+    const rows=await Promise.all(jobs.map(async job=>(await fetch(base,{
+        method:'POST',headers,body:JSON.stringify({...job,spec_type:'general'})
+    })).json()));
+    return rows.map(row=>row.id).filter(Boolean);
+});
+if(concurrentRuns){
+    assert.equal(concurrentRuns.length,3);
+    await page.click('#refresh-runs');
+    await page.waitForFunction(ids=>ids.every(id=>document.querySelector('#run-'+id+' header')?.textContent.includes('completed')),
+        concurrentRuns,{timeout:25000});
+    assert.deepEqual(await page.evaluate(()=>({...window.__qaRunStreams})),{open:0,peak:2});
+    pass('并发任务 SSE 连接限额和终态刷新',true);
+}
+
+await enterChat();const previous=await page.evaluate(()=>document.querySelectorAll('.message.assistant').length);
+await page.evaluate(async()=>fetch('/__qa/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({delay:.2})}));
 await page.fill('#chat-input','测试停止');await page.click('#send-chat');await visible('#stop-chat');await page.click('#stop-chat');
 await page.waitForFunction(count=>document.querySelectorAll('.message.assistant').length>count&&[...document.querySelectorAll('.message-role')].some(n=>n.textContent.includes('canceled')),previous,{timeout:15000});
 pass('停止回答并保留历史',true);
-await page.click('.message.assistant:last-child .message-actions button >> nth=2');
+await page.click('.message.assistant:last-child .message-actions button:text-is("重试")');
 await page.waitForFunction(()=>document.querySelector('.message.assistant:last-child .message-role')?.textContent.includes('completed'),undefined,{timeout:15000});
 pass('停止的对话可从页面重试',true);
-const exportPromise=page.waitForEvent('download');await page.click('#export-chat');const chatFile=await exportPromise;await chatFile.saveAs('/tmp/gnosys-e2e-chat.md');assert.ok((await fs.readFile('/tmp/gnosys-e2e-chat.md','utf8')).includes('比较这几处原文'));
-pass('对话 Markdown 导出','/tmp/gnosys-e2e-chat.md');
+const exportPromise=page.waitForEvent('download');await page.click('#export-chat');const chatFile=await exportPromise;await chatFile.saveAs(files+'/gnosys-e2e-chat.md');assert.ok((await fs.readFile(files+'/gnosys-e2e-chat.md','utf8')).includes('比较这几处原文'));
+pass('对话 Markdown 导出',files+'/gnosys-e2e-chat.md');
 await page.click('#back-to-sessions');await visible('.session-item');
 await page.evaluate(()=>window.confirm=()=>true);
 await page.evaluate(()=>document.querySelector('.session-item').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,clientX:80,clientY:200})));
@@ -215,8 +273,10 @@ const crossChapter=await page.evaluate(()=>({hash:location.hash,counter:document
 assert.ok(crossChapter.counter.startsWith('2 /'),JSON.stringify(crossChapter));
 assert.ok(crossChapter.scrolls.some(item=>item.behavior==='auto'),JSON.stringify(crossChapter));
 pass('搜索跨章跳转并立即定位',crossChapter);
-for(let i=0;i<5;i++){if((await page.evaluate(()=>localStorage.getItem('gnosys-font-size')))==='22')break;await page.click('#font-size-cycle');}
-for(let i=0;i<3;i++){if((await page.evaluate(()=>localStorage.getItem('gnosys-line-height')))==='2.2')break;await page.click('#line-height-cycle');}
+await page.click('#font-size-cycle');
+await page.click('.reading-pref.open [data-value="22"]');
+await page.click('#line-height-cycle');
+await page.click('.reading-pref.open [data-value="2.2"]');
 await page.reload();await ready();
 assert.equal(await page.evaluate(()=>localStorage.getItem('gnosys-font-size')),'22');assert.equal(await page.evaluate(()=>localStorage.getItem('gnosys-line-height')),'2.2');
 pass('阅读字号与行距持久化',true);
@@ -234,18 +294,22 @@ const layouts=[];
 for(const width of [1440,1024]){
     const size=await viewport(width);const layout=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth,reading:document.querySelector('#reading').getBoundingClientRect().width,panel:document.querySelector('#inspector').getBoundingClientRect().width,sendRight:document.querySelector('#send-chat').getBoundingClientRect().right,appbarRight:Math.max(...[...document.querySelectorAll('.appbar>*')].map(e=>e.getBoundingClientRect().right))}));
     assert.equal(layout.scroll,layout.viewport);assert.ok(layout.reading>=320);assert.ok(layout.sendRight<=layout.viewport+1,JSON.stringify(layout));assert.ok(layout.appbarRight<=layout.viewport+1,JSON.stringify(layout));layouts.push(layout);
-    await page.screenshot({path:'/tmp/gnosys-e2e-'+width+'.png',fullPage:true,raw:true});
+    await page.screenshot({path:files+'/gnosys-e2e-'+width+'.png',fullPage:true,raw:true});
 }
 pass('1440 与 1024 桌面布局',layouts);
 await page.cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
 assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('#reader-scroll')).scrollBehavior),'auto');pass('减少动态效果设置',true);
-await viewport(390,844);await page.reload();await ready();
-let mobile=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth,navHidden:document.body.classList.contains('no-navigation'),panelHidden:document.body.classList.contains('no-inspector')}));
+await viewport(390,844);await page.reload();await ready();await viewport(390,844);
+await page.waitForFunction(()=>innerWidth===390&&getComputedStyle(document.querySelector('#navigation')).display==='none'&&getComputedStyle(document.querySelector('#inspector')).display==='none');
+let mobile=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth,navHidden:getComputedStyle(document.querySelector('#navigation')).display==='none',panelHidden:getComputedStyle(document.querySelector('#inspector')).display==='none'}));
 assert.equal(mobile.scroll,mobile.viewport);assert.ok(mobile.navHidden&&mobile.panelHidden);
 await page.click('#toggle-nav');await page.click('#toggle-panel');
 mobile=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth,navOpen:document.querySelector('#toggle-nav').getAttribute('aria-expanded'),panelOpen:document.querySelector('#toggle-panel').getAttribute('aria-expanded'),panelRight:document.querySelector('#inspector').getBoundingClientRect().right,navLeft:document.querySelector('#navigation').getBoundingClientRect().left,panelLeft:document.querySelector('#inspector').getBoundingClientRect().left,rail:document.getElementById('function-board').getBoundingClientRect().width}));
-assert.equal(mobile.scroll,mobile.viewport);assert.equal(mobile.navOpen,'true');assert.equal(mobile.panelOpen,'true');assert.ok(mobile.panelRight<=mobile.viewport);assert.ok(mobile.navLeft>=mobile.rail,JSON.stringify(mobile));assert.ok(mobile.panelLeft>=mobile.rail,JSON.stringify(mobile));
-await page.screenshot({path:'/tmp/gnosys-e2e-mobile.png',fullPage:true,raw:true});pass('390px 手机视口及抽屉开合',mobile);
+assert.equal(mobile.scroll,mobile.viewport);assert.equal(mobile.navOpen,'true');assert.equal(mobile.panelOpen,'true');
+// At fractional browser zoom, DOMRect uses fractions while innerWidth is an integer.
+assert.ok(mobile.panelRight<=mobile.viewport+1,JSON.stringify(mobile));
+assert.ok(mobile.navLeft>=mobile.rail-1,JSON.stringify(mobile));assert.ok(mobile.panelLeft>=mobile.rail-1,JSON.stringify(mobile));
+await page.screenshot({path:files+'/gnosys-e2e-mobile.png',fullPage:true,raw:true});pass('390px 手机视口及抽屉开合',mobile);
 
 await page.goto(origin+'/');
 await page.setInputFiles('#book-file',[uploadFixture]);
@@ -259,8 +323,16 @@ await page.waitForFunction(()=>![...document.querySelectorAll('.book-card h2')].
 const missing=await page.fetch('/api/v1/books/'+encodeURIComponent(imported.id));assert.equal(missing.status,404);
 pass('书库导入、打开、删除与只读当前临时书籍',imported);
 await page.goto(origin+'/settings?from=/%5Cevil.com');
+await page.waitForSelector('#f-AGENT_MODEL');
 assert.equal(await page.evaluate(()=>document.getElementById('settings-back').getAttribute('href')),'/');
 pass('设置返回地址不跳出本站',true);
+assert.equal(await page.evaluate(()=>document.querySelector('#f-AGENT_API_KEY').value),'');
+await page.fill('#f-AGENT_MODEL','offline-vue-qa');
+await page.click('#save');
+await page.waitForFunction(()=>location.pathname==='/');
+const settings=await page.fetch('/api/v1/settings');
+assert.equal(JSON.parse(settings.body).model,'offline-vue-qa');
+pass('设置保存、回跳与密钥脱敏',true);
 const errors=await page.evaluate(()=>window.__qaErrors||[]);assert.deepEqual(errors,[]);pass('浏览器未捕获异常',errors);
 await fs.writeFile(report,JSON.stringify({origin,spaceId:task.spaceId,passed:results.length,results},null,2));console.log('REPORT '+report);
 if(!testConfig.spaceId)await task.finish({keep:[]});
