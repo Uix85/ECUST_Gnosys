@@ -32,7 +32,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    FE[frontend/static/js/workspace/] --> API[POST /api/agent/{book_id}/runs]
+    FE[frontend/src/features/agent-runs/] --> API[POST /api/v1/agent/{book_id}/runs]
     API --> ROUTE[agent.api.create_run]
     ROUTE --> SCHED[agent.runs.loop.create_run]
     SCHED --> PREP[agent.layers.l3_paragraph.prepare_run<br/>校验范围、建立 run/task 记录]
@@ -51,7 +51,7 @@ flowchart TD
 
 ### L1 / L2 / L4 长任务
 
-`POST /api/agent/{book_id}/runs` 在 body 的 `layer` 不是 `L3` 时走另一分支：
+`POST /api/v1/agent/{book_id}/runs` 在 body 的 `layer` 不是 `L3` 时走另一分支：
 
 ```text
 agent.api.create_run

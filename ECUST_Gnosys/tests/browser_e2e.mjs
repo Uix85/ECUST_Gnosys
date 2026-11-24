@@ -13,7 +13,7 @@ function pass(name, evidence) { results.push({name, status:'passed', evidence});
 async function visible(selector) { await page.waitForSelector(selector, {state:'visible'}); }
 async function ready() {
     await page.waitForFunction(() => document.querySelector('#chapter-content[aria-busy=false] .source') &&
-      (window.GNOSYS?.ready || document.querySelector('#gnosys-app[data-page="reader"]')));
+      document.querySelector('#gnosys-app[data-page="reader"]'));
 }
 async function enterChat() {
     await page.click('[data-panel=chat]');
@@ -78,15 +78,11 @@ await page.click('#session-new-send');
 await page.waitForFunction(()=>!document.querySelector('#chat-thread-view').hidden&&document.querySelectorAll('.message.assistant').length===1&&!document.querySelector('#send-chat').disabled,undefined,{timeout:15000});
 await page.click('#back-to-sessions');
 await page.waitForFunction(()=>document.querySelectorAll('.session-item').length===1);
-const hasVueDialogs=await page.evaluate(()=>!!document.querySelector('#gnosys-app[data-page=reader]'));
-if(!hasVueDialogs) await page.evaluate(()=>window.prompt=()=> '浏览器验收对话');
 await page.evaluate(()=>document.querySelector('.session-item').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,clientX:80,clientY:200})));
 await page.click('#rename-session');
-if(hasVueDialogs){
-    await visible('dialog[open] input');
-    await page.fill('dialog[open] input','浏览器验收对话');
-    await page.click('dialog[open] button[type=submit]');
-}
+await visible('dialog[open] input');
+await page.fill('dialog[open] input','浏览器验收对话');
+await page.click('dialog[open] button[type=submit]');
 await page.waitForFunction(()=>document.querySelector('.session-item-title')?.textContent==='浏览器验收对话');
 await page.click('.session-item');
 await page.waitForFunction(()=>!document.querySelector('#chat-thread-view').hidden&&document.querySelectorAll('.message.assistant').length===1);
@@ -158,7 +154,7 @@ await selectNoteLayer('L1');
 
 // Actual concurrent save through another client: the UI must retain unsaved input.
 await page.click('#edit-note');await page.fill('#note-editor','浏览器仍未保存的修改');
-await page.evaluate(async()=>{const base='/api/v1/workspace/'+encodeURIComponent(document.querySelector('#gnosys-app')?.dataset.bookId ?? window.GNOSYS.bookId),n=await(await fetch(base+'/note/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({layer:'L1'})})).json();await fetch(base+'/note',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({layer:'L1',content:'另一个窗口保存',baseline:{revision:n.revision,content:n.content,legacy_version:n.legacy_version||''}})});});
+await page.evaluate(async()=>{const base='/api/v1/workspace/'+encodeURIComponent(document.querySelector('#gnosys-app').dataset.bookId),n=await(await fetch(base+'/note/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({layer:'L1'})})).json();await fetch(base+'/note',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({layer:'L1',content:'另一个窗口保存',baseline:{revision:n.revision,content:n.content,legacy_version:n.legacy_version||''}})});});
 const conflictDownload=page.waitForEvent('download');await page.click('#save-note');const conflict=await conflictDownload;await conflict.saveAs(files+'/gnosys-e2e-conflict.md');
 assert.equal(await page.evaluate(()=>document.querySelector('#note-editor').value),'浏览器仍未保存的修改');
 assert.ok((await page.evaluate(()=>document.querySelector('#note-save-state').textContent)).includes('冲突'));
@@ -184,23 +180,23 @@ await page.click('#next');await page.waitForFunction(()=>document.querySelector(
 await selectNoteLayer('L2');
 await page.evaluate(async()=>fetch('/__qa/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fail:true})}));
 await page.click('#generate-note');await waitRun('L2','failed');
-const runsBeforeRetry=await page.evaluate(async()=> (await (await fetch('/api/v1/agent/'+encodeURIComponent(document.querySelector('#gnosys-app')?.dataset.bookId ?? window.GNOSYS.bookId)+'/runs')).json()).items.map(x=>x.id));
+const runsBeforeRetry=await page.evaluate(async()=> (await (await fetch('/api/v1/agent/'+encodeURIComponent(document.querySelector('#gnosys-app').dataset.bookId)+'/runs')).json()).items.map(x=>x.id));
 await page.evaluate(async()=>fetch('/__qa/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fail:false,approve:true})}));
 await page.evaluate(()=>{const card=[...document.querySelectorAll('#runs-list .run-card')].find(x=>x.querySelector('header')?.textContent.includes('L2 · failed'));card.querySelector('button').click();});
-await page.waitForFunction(async(before)=>{const items=(await(await fetch('/api/v1/agent/'+encodeURIComponent(document.querySelector('#gnosys-app')?.dataset.bookId ?? window.GNOSYS.bookId)+'/runs')).json()).items;return items.some(x=>!before.includes(x.id)&&x.layer==='L2'&&x.request.target.chapter_idx===1);},runsBeforeRetry,{timeout:15000});
-const retriedRunId=await page.evaluate(async(before)=>{const items=(await(await fetch('/api/v1/agent/'+encodeURIComponent(document.querySelector('#gnosys-app')?.dataset.bookId ?? window.GNOSYS.bookId)+'/runs')).json()).items;return items.find(x=>!before.includes(x.id)&&x.layer==='L2'&&x.request.target.chapter_idx===1)?.id;},runsBeforeRetry);
+await page.waitForFunction(async(before)=>{const items=(await(await fetch('/api/v1/agent/'+encodeURIComponent(document.querySelector('#gnosys-app').dataset.bookId)+'/runs')).json()).items;return items.some(x=>!before.includes(x.id)&&x.layer==='L2'&&x.request.target.chapter_idx===1);},runsBeforeRetry,{timeout:15000});
+const retriedRunId=await page.evaluate(async(before)=>{const items=(await(await fetch('/api/v1/agent/'+encodeURIComponent(document.querySelector('#gnosys-app').dataset.bookId)+'/runs')).json()).items;return items.find(x=>!before.includes(x.id)&&x.layer==='L2'&&x.request.target.chapter_idx===1)?.id;},runsBeforeRetry);
 assert.ok(retriedRunId);
 await page.waitForFunction(id=>document.querySelector('#run-'+id)?.querySelector('header')?.textContent.includes('L2 · completed'),retriedRunId,{timeout:15000});
 await page.waitForTimeout(300); // Let the completed-run handler finish reopening its note.
 pass('章节任务失败后从任务面板重试','completed');
 await page.evaluate(async()=>fetch('/__qa/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({delay:.4,approve:true,fail:false})}));
 await selectNoteLayer('L2');await page.waitForFunction(()=>!document.querySelector('#note-panel').hidden);
-const runsBeforeCancel=await page.evaluate(async()=> (await (await fetch('/api/v1/agent/'+encodeURIComponent(document.querySelector('#gnosys-app')?.dataset.bookId ?? window.GNOSYS.bookId)+'/runs')).json()).items.map(x=>x.id));
+const runsBeforeCancel=await page.evaluate(async()=> (await (await fetch('/api/v1/agent/'+encodeURIComponent(document.querySelector('#gnosys-app').dataset.bookId)+'/runs')).json()).items.map(x=>x.id));
 await page.click('#generate-note');
-await page.waitForFunction(async(before)=>{const items=(await(await fetch('/api/v1/agent/'+encodeURIComponent(document.querySelector('#gnosys-app')?.dataset.bookId ?? window.GNOSYS.bookId)+'/runs')).json()).items;return items.some(x=>!before.includes(x.id)&&x.layer==='L2'&&x.status==='running');},runsBeforeCancel,{timeout:10000});
-const cancelRunId=await page.evaluate(async(before)=>{const items=(await(await fetch('/api/v1/agent/'+encodeURIComponent(document.querySelector('#gnosys-app')?.dataset.bookId ?? window.GNOSYS.bookId)+'/runs')).json()).items;return items.find(x=>!before.includes(x.id)&&x.layer==='L2'&&x.status==='running')?.id;},runsBeforeCancel);
+await page.waitForFunction(async(before)=>{const items=(await(await fetch('/api/v1/agent/'+encodeURIComponent(document.querySelector('#gnosys-app').dataset.bookId)+'/runs')).json()).items;return items.some(x=>!before.includes(x.id)&&x.layer==='L2'&&x.status==='running');},runsBeforeCancel,{timeout:10000});
+const cancelRunId=await page.evaluate(async(before)=>{const items=(await(await fetch('/api/v1/agent/'+encodeURIComponent(document.querySelector('#gnosys-app').dataset.bookId)+'/runs')).json()).items;return items.find(x=>!before.includes(x.id)&&x.layer==='L2'&&x.status==='running')?.id;},runsBeforeCancel);
 await page.evaluate(id=>document.querySelector('#run-'+id+' button')?.click(),cancelRunId);
-await page.waitForFunction(async(id)=>{const item=await(await fetch('/api/v1/agent/'+encodeURIComponent(document.querySelector('#gnosys-app')?.dataset.bookId ?? window.GNOSYS.bookId)+'/runs/'+id)).json();return item.status==='canceled';},cancelRunId,{timeout:10000});
+await page.waitForFunction(async(id)=>{const item=await(await fetch('/api/v1/agent/'+encodeURIComponent(document.querySelector('#gnosys-app').dataset.bookId)+'/runs/'+id)).json();return item.status==='canceled';},cancelRunId,{timeout:10000});
 await page.evaluate(async()=>fetch('/__qa/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({delay:.015,approve:true,fail:false})}));
 pass('运行中的章节任务可从页面取消',cancelRunId);
 await page.evaluate(async()=>fetch('/__qa/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({approve:false})}));
@@ -215,8 +211,7 @@ await page.evaluate(async()=>fetch('/__qa/model',{method:'POST',headers:{'Conten
 pass('待核稿在页面预览后由读者采纳',await page.evaluate(()=>document.querySelector('#pending-list').children.length));
 
 const concurrentRuns=await page.evaluate(async()=>{
-    const bookId=document.querySelector('#gnosys-app')?.dataset.bookId;
-    if(!bookId)return null;
+    const bookId=document.querySelector('#gnosys-app').dataset.bookId;
     const qa=window.__qaRunStreams={open:0,peak:0};
     const Base=window.EventSource;
     window.EventSource=class extends Base {
@@ -240,14 +235,12 @@ const concurrentRuns=await page.evaluate(async()=>{
     document.querySelector('#refresh-runs').click();
     return rows.map(row=>row.id).filter(Boolean);
 });
-if(concurrentRuns){
-    assert.equal(concurrentRuns.length,3);
-    await page.waitForFunction(ids=>ids.every(id=>document.querySelector('#run-'+id+' header')?.textContent.includes('completed')),
-        concurrentRuns,{timeout:40000});
-    await page.waitForFunction(()=>window.__qaRunStreams.open===0);
-    assert.deepEqual(await page.evaluate(()=>({...window.__qaRunStreams})),{open:0,peak:2});
-    pass('并发任务 SSE 连接限额和终态刷新',true);
-}
+assert.equal(concurrentRuns.length,3);
+await page.waitForFunction(ids=>ids.every(id=>document.querySelector('#run-'+id+' header')?.textContent.includes('completed')),
+    concurrentRuns,{timeout:40000});
+await page.waitForFunction(()=>window.__qaRunStreams.open===0);
+assert.deepEqual(await page.evaluate(()=>({...window.__qaRunStreams})),{open:0,peak:2});
+pass('并发任务 SSE 连接限额和终态刷新',true);
 
 await enterChat();const previous=await page.evaluate(()=>document.querySelectorAll('.message.assistant').length);
 await page.evaluate(async()=>fetch('/__qa/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({delay:.2})}));

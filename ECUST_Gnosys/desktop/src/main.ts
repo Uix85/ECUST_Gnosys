@@ -1,7 +1,7 @@
 import { app, BrowserWindow, dialog, Menu } from 'electron'
 import { createWindow, pageUrl } from './window.js'
 
-const defaultPage = 'http://127.0.0.1:8123/preview/'
+const defaultPage = 'http://127.0.0.1:8123/'
 
 async function openReader() {
   let window: BrowserWindow | undefined

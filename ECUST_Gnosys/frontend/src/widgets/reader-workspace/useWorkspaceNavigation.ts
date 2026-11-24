@@ -5,7 +5,6 @@ import type { ReadingController } from '../../features/reading'
 interface RouteOptions {
   readonly bookId: string
   readonly initialChapter: number
-  readonly prefix: string
   readonly noteMode: boolean
 }
 
@@ -17,7 +16,7 @@ export function useWorkspaceNavigation(options: RouteOptions, reading: ReadingCo
     const position = await reading.navigate(target, placement)
     if (!position || intent !== generation) return
     if (updateUrl && !options.noteMode) {
-      const path = `${options.prefix}/read/${encodeURIComponent(options.bookId)}/${position.chapterIndex}`
+      const path = `/read/${encodeURIComponent(options.bookId)}/${position.chapterIndex}`
       history.replaceState({}, '', path + positionHash(position))
     }
   }

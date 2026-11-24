@@ -16,7 +16,7 @@ import InspectorTabs from './InspectorTabs.vue'
 import { useWorkspaceLayout } from './useWorkspaceLayout'
 import { useWorkspaceNavigation } from './useWorkspaceNavigation'
 
-const props = defineProps<{ bookId: string; initialChapter: number; prefix: string; noteMode: boolean }>()
+const props = defineProps<{ bookId: string; initialChapter: number; noteMode: boolean }>()
 const toast = useToast()
 const { message } = toast
 const reading = useReading(props.bookId, toast.show)
@@ -155,7 +155,7 @@ onMounted(() => {
        :style="{ ...style, '--reading-size': preferences.size + 'px', '--reading-line': preferences.line }" @click="followSource">
     <aside id="function-board" class="function-board" aria-label="阅读功能区">
       <div class="function-top">
-        <a class="icon-button rail-button" :href="prefix + '/'" aria-label="返回书库" title="返回书库"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg></a>
+        <a class="icon-button rail-button" href="/" aria-label="返回书库" title="返回书库"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg></a>
         <button id="toggle-nav" class="icon-button rail-button" aria-controls="navigation" :aria-expanded="showOutline" aria-label="左侧栏" title="左侧栏" @click="showOutline = !showOutline">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
         </button>
@@ -170,7 +170,7 @@ onMounted(() => {
                 @click="semantic = !semantic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 8h8M8 12h6"/></svg></button>
       </div>
       <div class="function-divider rail-settings-divider"></div>
-      <a class="icon-button rail-button" :href="prefix + '/settings?from=' + encodeURIComponent(routeBack())" aria-label="设置" title="设置"><SettingsIcon /></a>
+      <a class="icon-button rail-button" :href="'/settings?from=' + encodeURIComponent(routeBack())" aria-label="设置" title="设置"><SettingsIcon /></a>
     </aside>
     <NavigationPane :book-id="bookId" :outline="outline" :position="visiblePosition ?? current?.position"
                     :chapter-index="current?.chapter.chapter_idx" :chapter-count="current?.chapter.total ?? 0"

@@ -27,11 +27,11 @@ npm --prefix frontend run build
 uv run dev.py
 ```
 
-在 <http://127.0.0.1:8123/preview/> 打开新版。正式入口在启动 Server 前设置 `$env:GNOSYS_FRONTEND='vue'` 即可使用同一套新版页面。清除该环境变量并重启 Server 可切回原入口。Git 回退基线为 `frontend-rework-baseline`。
+在 <http://127.0.0.1:8123/> 打开书库。浏览器和 Electron 使用同一套 Vue 页面，曾经的 `/preview/` 链接会跳转到正式入口。旧版源码保存在 Git 标签 `frontend-rework-baseline`。
 
-需要前端热更新时，在另一终端运行 `npm --prefix frontend run dev`，并在启动 Server 的终端设置 `$env:GNOSYS_UI_DEV='1'`。访问 FastAPI 的预览地址，业务请求和事件流继续走 FastAPI。
+需要前端热更新时，在另一终端运行 `npm --prefix frontend run dev`，并在启动 Server 的终端设置 `$env:GNOSYS_UI_DEV='1'`。访问 FastAPI 的书库地址，业务请求和事件流继续走 FastAPI。
 
-Server 已运行时，可以在另一终端启动 Electron 开发窗口。默认页面为预览书库，地址可以用 `GNOSYS_DESKTOP_URL` 指定为本机回环 URL：
+Server 已运行时，可以在另一终端启动 Electron 开发窗口。默认页面为正式书库，地址可以用 `GNOSYS_DESKTOP_URL` 指定为本机回环 URL：
 
 ```powershell
 npm --prefix desktop ci
@@ -76,7 +76,7 @@ ego-browser nodejs < tests/browser_e2e.mjs
 
 浏览器脚本默认把当次报告和截图写到 `/tmp`。旧版留存截图见 [docs/acceptance](docs/acceptance/)，旧版逐项结果见 [验收记录](docs/implementation_acceptance.md)。
 
-复跑新版页面时，先执行 `npm --prefix frontend run build`，在启动测试 Server 的终端设置 `GNOSYS_FRONTEND=vue`（PowerShell 用 `$env:GNOSYS_FRONTEND='vue'`），再运行同一浏览器脚本。浏览器脚本使用本地确定性模型替身。新版验收覆盖 390/1024/1440 像素视口，以及阅读、笔记、Chat、Agent 任务和书库等操作。见 [前端重做验收报告](docs/前端重做验收报告.md)。
+复跑新版页面时，先执行 `npm --prefix frontend run build`，然后启动测试 Server 并运行浏览器脚本。浏览器脚本使用本地确定性模型替身。新版验收覆盖 390/1024/1440 像素视口，以及阅读、笔记、Chat、Agent 任务和书库等操作。见 [前端重做验收报告](docs/前端重做验收报告.md)。
 
 原有无模型自检仍可单独运行：
 

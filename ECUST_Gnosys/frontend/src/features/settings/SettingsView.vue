@@ -2,7 +2,6 @@
 import { computed, onMounted, onScopeDispose, ref } from 'vue'
 import { getSettings, saveSettings, type SettingsSnapshot } from './settingsApi'
 
-const { prefix } = defineProps<{ prefix: string }>()
 const groups = [
   { title: '连接', keys: ['AGENT_API_BASE_URL', 'AGENT_MODEL', 'AGENT_API_KEY', 'AGENT_SESSION_ID'] },
   { title: '预算与超时', keys: ['AGENT_REQUEST_TIMEOUT', 'AGENT_MAX_REQUESTS', 'AGENT_MAX_TOOL_CALLS', 'AGENT_RUN_TIMEOUT', 'AGENT_MAX_RETRIES', 'AGENT_MAX_PARALLEL'] },
@@ -21,12 +20,12 @@ let loadRequest: AbortController | undefined
 const back = returnPath()
 
 function returnPath() {
-  const fallback = prefix + '/'
+  const fallback = '/'
   const source = new URLSearchParams(location.search).get('from') || document.referrer
   if (!source) return fallback
   try {
     const url = new URL(source, location.origin)
-    if (url.origin !== location.origin || url.pathname === '/settings' || url.pathname === prefix + '/settings') return fallback
+    if (url.origin !== location.origin || url.pathname === '/settings' || url.pathname === '/preview/settings') return fallback
     return url.pathname + url.search + url.hash
   } catch {
     return fallback

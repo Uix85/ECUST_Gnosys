@@ -3,7 +3,7 @@ import { computed, onMounted, onScopeDispose, ref } from 'vue'
 import SettingsIcon from '../../shared/ui/SettingsIcon.vue'
 import { deleteBook, importBook, listBooks, type BookSummary } from './libraryApi'
 
-defineProps<{ prefix: string; release?: { version: string; changelog: { version: string; date: string; changes: string[] }[] } }>()
+defineProps<{ release?: { version: string; changelog: { version: string; date: string; changes: string[] }[] } }>()
 const lifetime = new AbortController()
 const books = ref<BookSummary[]>([])
 const loaded = ref(false)
@@ -65,9 +65,9 @@ function showRelease(event: MouseEvent) {
 
 <template>
   <header class="appbar">
-    <a class="brand" :href="prefix + '/'" aria-label="Gnosys 书库"><svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><path class="page-back" d="M31 9.2c-4.2-2.2-8.4-1.5-13 2v15.4c4.6-3.5 8.8-4.2 13-2z"/><path class="page-front" d="M5 9.2c4.2-2.2 8.4-1.5 13 2v15.4c-4.6-3.5-8.8-4.2-13-2z"/><path class="book-spine" d="M18 11.2v15.4"/></svg><span class="brand-text">Gnosys</span></a>
+    <a class="brand" href="/" aria-label="Gnosys 书库"><svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><path class="page-back" d="M31 9.2c-4.2-2.2-8.4-1.5-13 2v15.4c4.6-3.5 8.8-4.2 13-2z"/><path class="page-front" d="M5 9.2c4.2-2.2 8.4-1.5 13 2v15.4c-4.6-3.5-8.8-4.2-13-2z"/><path class="book-spine" d="M18 11.2v15.4"/></svg><span class="brand-text">Gnosys</span></a>
     <span class="bar-divider"></span><span class="brand-tagline">阅读 · 理解 · 对话</span>
-    <div class="bar-actions"><a class="icon-button" :href="prefix + '/settings?from=' + encodeURIComponent(prefix + '/')" aria-label="设置" title="设置"><SettingsIcon /></a></div>
+    <div class="bar-actions"><a class="icon-button" href="/settings" aria-label="设置" title="设置"><SettingsIcon /></a></div>
   </header>
   <main class="library-shell">
     <div class="library-top"><div><h1>我的书库</h1></div><button id="import-book" class="primary" :disabled="importing" @click="input?.click()">＋ 导入书籍</button></div>
@@ -78,7 +78,7 @@ function showRelease(event: MouseEvent) {
       <article v-for="book in visible" :key="book.id" class="book-card"><div class="book-card-body">
         <h2>{{ book.title }}</h2><p>{{ book.author || '作者未标注' }}</p>
         <div class="book-actions">
-          <a :href="prefix + '/read/' + encodeURIComponent(book.id)">继续阅读</a>
+          <a :href="'/read/' + encodeURIComponent(book.id)">继续阅读</a>
           <button class="delete-book danger" :data-book="book.id" :disabled="deleting.has(book.id)" @click="remove(book)">删除</button>
         </div>
       </div></article>

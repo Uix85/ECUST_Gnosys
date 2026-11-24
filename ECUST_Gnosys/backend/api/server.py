@@ -4,7 +4,6 @@ ECUST_Reader3 —— FastAPI 阅读服务器（应用入口与书库路由）。
 阅读器、Agent、数据库模块分别归入 reader/、agent/ 和 db/。
 """
 
-import glob
 import os
 import shutil
 import tempfile
@@ -40,27 +39,12 @@ from agent.runs.loop import cancel_book_runs
 from db.schema import close_db
 from starlette.middleware.gzip import GZipMiddleware
 from api.versioned import include_legacy_router, include_versioned_router
-from api.frontend_shell import UI_ASSET_PREFIX, UI_DIST, ui_assets, vue_enabled
+from api.frontend_shell import UI_ASSET_PREFIX, UI_DIST, ui_assets
 
 app = FastAPI()
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # 应用根目录
 templates = Jinja2Templates(directory=os.path.join(ROOT_DIR, "frontend", "templates"))
 templates.env.auto_reload = True  # reload templates on each request during dev
-STATIC_DIR = os.path.join(ROOT_DIR, "frontend", "static")
-
-
-def _asset_version():
-    """静态资源内容一改，查询串就变，避免浏览器继续用旧 JS/CSS。"""
-    paths = [
-        os.path.join(STATIC_DIR, "css", "workspace.css"),
-        os.path.join(STATIC_DIR, "js", "markdown_render.js"),
-        *glob.glob(os.path.join(STATIC_DIR, "js", "workspace", "*.js")),
-    ]
-    return str(max((os.stat(p).st_mtime_ns for p in paths if os.path.exists(p)), default=0))
-
-
-templates.env.globals["asset_version"] = _asset_version
-app.mount("/static", StaticFiles(directory=os.path.join(ROOT_DIR, "frontend", "static")), name="static")
 app.mount(UI_ASSET_PREFIX.rstrip("/"), StaticFiles(directory=UI_DIST, check_dir=False), name="vue_assets")
 
 
@@ -151,20 +135,13 @@ PINNED_BOOK_IDS = [
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
 async def library_view(request: Request):
     """书库页面只返回静态壳；书目由版本化 API 提供。"""
-    if vue_enabled():
-        return _vue_page(request, "library", "书库", "/", release={"version": APP_VERSION, "changelog": CHANGELOG})
-    return templates.TemplateResponse(request, "library.html", {
-        "app_version": APP_VERSION,
-        "changelog": CHANGELOG,
-    })
+    return _vue_page(request, "library", "书库", release={"version": APP_VERSION, "changelog": CHANGELOG})
 
 
 # ── 设置页：读写 database/settings.db ──
 @app.get("/settings", response_class=HTMLResponse, include_in_schema=False)
 async def settings_view(request: Request):
-    if vue_enabled():
-        return _vue_page(request, "settings", "设置", "/settings")
-    return templates.TemplateResponse(request, "settings.html", {})
+    return _vue_page(request, "settings", "设置")
 
 
 @app.get("/api/settings", include_in_schema=False)
@@ -301,14 +278,7 @@ async def read_chapter(request: Request, book_id: str, chapter_idx: int):
     chapters = _build_chapters(_get_toc_pages(book_id, book))
     if chapter_idx < 0 or chapter_idx >= len(chapters):
         raise HTTPException(status_code=404, detail="Chapter not found")
-    if vue_enabled():
-        return _vue_page(request, "reader", "阅读器", str(request.url.path),
-                         book_id=book_id, chapter_idx=chapter_idx, note_mode=False)
-    return templates.TemplateResponse(request, "reader.html", {
-        "book_id": book_id,
-        "chapter_idx": chapter_idx,
-        "note_mode": False,
-    })
+    return _vue_page(request, "reader", "阅读器", book_id=book_id, chapter_idx=chapter_idx, note_mode=False)
 
 # ── 笔记界面 GET /notes/{book_id} ──
 @app.get("/notes/{book_id}", response_class=HTMLResponse, include_in_schema=False)
@@ -318,61 +288,26 @@ async def notes_page(request: Request, book_id: str):
     if not book:
         raise HTTPException(status_code=404, detail="Book not found")
 
-    if vue_enabled():
-        return _vue_page(request, "reader", "阅读笔记", str(request.url.path),
-                         book_id=book_id, chapter_idx=0, note_mode=True)
-    return templates.TemplateResponse(request, "reader.html", {
-        "book_id": book_id, "chapter_idx": 0, "note_mode": True,
-    })
+    return _vue_page(request, "reader", "阅读笔记", book_id=book_id, chapter_idx=0, note_mode=True)
 
 
-def _vue_page(request: Request, page: str, title: str, legacy_url: str, **context):
+def _vue_page(request: Request, page: str, title: str, **context):
     assets = ui_assets()
     return templates.TemplateResponse(request, "vue_page.html", {
         "page": page,
         "title": title,
-        "route_prefix": "/preview" if request.url.path.startswith("/preview/") else "",
-        "legacy_url": legacy_url if request.url.path.startswith("/preview/") else "",
         "assets": assets,
         **context,
     }, status_code=200 if assets else 503)
 
 
-@app.get("/preview/", response_class=HTMLResponse, include_in_schema=False)
-async def preview_library(request: Request):
-    return _vue_page(request, "library", "书库", "/", release={"version": APP_VERSION, "changelog": CHANGELOG})
-
-
-@app.get("/preview/settings", response_class=HTMLResponse, include_in_schema=False)
-async def preview_settings(request: Request):
-    return _vue_page(request, "settings", "设置", "/settings")
-
-
-@app.get("/preview/read/{book_id}", response_class=HTMLResponse, include_in_schema=False)
-async def preview_resume(book_id: str):
-    legacy = await redirect_to_first_chapter(book_id)
-    return RedirectResponse(f"/preview{legacy.headers['location']}", status_code=302)
-
-
-@app.get("/preview/read/{book_id}/{chapter_idx}", response_class=HTMLResponse, include_in_schema=False)
-async def preview_reader(request: Request, book_id: str, chapter_idx: int):
-    book = load_book_cached(book_id)
-    if not book:
-        raise HTTPException(status_code=404, detail="Book not found")
-    chapters = _build_chapters(_get_toc_pages(book_id, book))
-    if not 0 <= chapter_idx < len(chapters):
-        raise HTTPException(status_code=404, detail="Chapter not found")
-    encoded_book = urllib.parse.quote(book_id, safe="")
-    return _vue_page(request, "reader", "阅读器", f"/read/{encoded_book}/{chapter_idx}",
-                     book_id=book_id, chapter_idx=chapter_idx, note_mode=False)
-
-
-@app.get("/preview/notes/{book_id}", response_class=HTMLResponse, include_in_schema=False)
-async def preview_notes(request: Request, book_id: str):
-    if not load_book_cached(book_id):
-        raise HTTPException(status_code=404, detail="Book not found")
-    return _vue_page(request, "reader", "阅读笔记", f"/notes/{urllib.parse.quote(book_id, safe='')}",
-                     book_id=book_id, chapter_idx=0, note_mode=True)
+@app.get("/preview", include_in_schema=False)
+@app.get("/preview/{path:path}", include_in_schema=False)
+async def redirect_preview(request: Request, path: str = ""):
+    destination = "/" + urllib.parse.quote(path.lstrip("/"), safe="/")
+    if request.url.query:
+        destination += "?" + request.url.query
+    return RedirectResponse(destination, status_code=308)
 
 # ── 整章 AJAX API GET /api/full_chapter/{book_id}/{chapter_idx} ──
 @app.get("/api/full_chapter/{book_id}/{chapter_idx}", include_in_schema=False)
