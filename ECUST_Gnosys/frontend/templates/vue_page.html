@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ title }} · Gnosys</title>
+  <link rel="stylesheet" href="/static/css/workspace.css?v={{ asset_version() }}">
+  {% for href in assets.get('styles', []) %}<link rel="stylesheet" href="{{ href }}">{% endfor %}
+</head>
+<body class="{{ 'reader-page' if page == 'reader' else 'library-page' }}">
+  {% if assets %}
+    <div id="gnosys-app" data-page="{{ page }}" data-prefix="{{ route_prefix }}"
+         {% if page == 'reader' %}data-book-id="{{ book_id }}" data-chapter-index="{{ chapter_idx }}" data-note-mode="{{ 'true' if note_mode else 'false' }}"{% endif %}>
+      <p class="muted">正在载入…</p>
+    </div>
+    {% if page == 'library' %}<script id="gnosys-release" type="application/json">{{ release | tojson }}</script>{% endif %}
+    {% for src in assets.scripts %}<script type="module" src="{{ src }}"></script>{% endfor %}
+  {% else %}
+    <main><h1>阅读器预览尚未构建</h1><p>在 frontend 目录运行 npm run build，然后刷新页面。</p>
+      <p><a href="{{ legacy_url }}">打开现有页面</a></p></main>
+  {% endif %}
+</body>
+</html>

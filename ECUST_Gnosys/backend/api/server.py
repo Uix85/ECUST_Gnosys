@@ -40,6 +40,7 @@ from agent.runs.loop import cancel_book_runs
 from db.schema import close_db
 from starlette.middleware.gzip import GZipMiddleware
 from api.versioned import include_legacy_router, include_versioned_router
+from api.frontend_shell import UI_ASSET_PREFIX, UI_DIST, ui_assets
 
 app = FastAPI()
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # 应用根目录
@@ -60,6 +61,7 @@ def _asset_version():
 
 templates.env.globals["asset_version"] = _asset_version
 app.mount("/static", StaticFiles(directory=os.path.join(ROOT_DIR, "frontend", "static")), name="static")
+app.mount(UI_ASSET_PREFIX.rstrip("/"), StaticFiles(directory=UI_DIST, check_dir=False), name="vue_assets")
 
 
 @app.exception_handler(HTTPException)
@@ -312,6 +314,47 @@ async def notes_page(request: Request, book_id: str):
     return templates.TemplateResponse(request, "reader.html", {
         "book_id": book_id, "chapter_idx": 0, "note_mode": True,
     })
+
+
+def _vue_page(request: Request, page: str, title: str, legacy_url: str, **context):
+    assets = ui_assets()
+    return templates.TemplateResponse(request, "vue_page.html", {
+        "page": page,
+        "title": title,
+        "route_prefix": "/preview",
+        "legacy_url": legacy_url,
+        "assets": assets,
+        **context,
+    }, status_code=200 if assets else 503)
+
+
+@app.get("/preview/", response_class=HTMLResponse, include_in_schema=False)
+async def preview_library(request: Request):
+    return _vue_page(request, "library", "书库", "/", release={"version": APP_VERSION, "changelog": CHANGELOG})
+
+
+@app.get("/preview/settings", response_class=HTMLResponse, include_in_schema=False)
+async def preview_settings(request: Request):
+    return _vue_page(request, "settings", "设置", "/settings")
+
+
+@app.get("/preview/read/{book_id}", response_class=HTMLResponse, include_in_schema=False)
+async def preview_resume(book_id: str):
+    legacy = await redirect_to_first_chapter(book_id)
+    return RedirectResponse(f"/preview{legacy.headers['location']}", status_code=302)
+
+
+@app.get("/preview/read/{book_id}/{chapter_idx}", response_class=HTMLResponse, include_in_schema=False)
+async def preview_reader(request: Request, book_id: str, chapter_idx: int):
+    book = load_book_cached(book_id)
+    if not book:
+        raise HTTPException(status_code=404, detail="Book not found")
+    chapters = _build_chapters(_get_toc_pages(book_id, book))
+    if not 0 <= chapter_idx < len(chapters):
+        raise HTTPException(status_code=404, detail="Chapter not found")
+    encoded_book = urllib.parse.quote(book_id, safe="")
+    return _vue_page(request, "reader", "阅读器", f"/read/{encoded_book}/{chapter_idx}",
+                     book_id=book_id, chapter_idx=chapter_idx, note_mode=False)
 
 # ── 整章 AJAX API GET /api/full_chapter/{book_id}/{chapter_idx} ──
 @app.get("/api/full_chapter/{book_id}/{chapter_idx}", include_in_schema=False)

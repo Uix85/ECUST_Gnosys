@@ -1,0 +1,25 @@
+export interface Position {
+  readonly chapterIndex: number
+  readonly paragraphIndex: number
+}
+
+export interface SourceReference extends Position {
+  readonly fingerprint: string
+  readonly quote: string
+}
+
+export function positionFromHash(hash: string, fallbackChapter: number): Position {
+  const match = /^#source=(\d+):(\d+)$/.exec(hash)
+  if (match) {
+    const chapterIndex = Number(match[1])
+    const paragraphIndex = Number(match[2])
+    if (Number.isSafeInteger(chapterIndex) && Number.isSafeInteger(paragraphIndex)) {
+      return { chapterIndex, paragraphIndex }
+    }
+  }
+  return { chapterIndex: fallbackChapter, paragraphIndex: 0 }
+}
+
+export function positionHash({ chapterIndex, paragraphIndex }: Position): string {
+  return `#source=${chapterIndex}:${paragraphIndex}`
+}
