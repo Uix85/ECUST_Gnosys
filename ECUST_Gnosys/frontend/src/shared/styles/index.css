@@ -1,0 +1,17 @@
+/* 职责：按级联顺序汇总前端全局样式。 */
+/* 注：将 './theme.css' 加入当前级联顺序 */
+@import './theme.css';
+/* 注：将 './reading-base.css' 加入当前级联顺序 */
+@import './reading-base.css';
+/* 注：将 './inspector-base.css' 加入当前级联顺序 */
+@import './inspector-base.css';
+/* 注：将 './library-and-responsive.css' 加入当前级联顺序 */
+@import './library-and-responsive.css';
+/* 注：将 './chat-trace.css' 加入当前级联顺序 */
+@import './chat-trace.css';
+/* 注：将 './workspace-layout.css' 加入当前级联顺序 */
+@import './workspace-layout.css';
+/* 注：将 './notes-and-preferences.css' 加入当前级联顺序 */
+@import './notes-and-preferences.css';
+/* 注：将 './scrollbar.css' 加入当前级联顺序 */
+@import './scrollbar.css';

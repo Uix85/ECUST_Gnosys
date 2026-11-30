@@ -1,0 +1,6 @@
+# 忽略本地生成文件。
+/dist/
+# 历史构建器遗留输出；当前发行产物统一写入 ../debug/desktop/。
+/release/
+# 忽略本地生成文件。
+/node_modules/

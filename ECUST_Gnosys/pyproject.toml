@@ -16,3 +16,6 @@ dependencies = [
     "python-multipart>=0.0.32",
     "uvicorn>=0.38.0",
 ]
+
+[dependency-groups]
+desktop-build = ["pyinstaller>=6.10,<7"]

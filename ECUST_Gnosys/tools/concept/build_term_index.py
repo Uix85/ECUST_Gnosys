@@ -21,7 +21,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "backend"))
+sys.path[:0] = [str(ROOT), str(ROOT / "backend")]
 
 
 def books() -> list[str]:
@@ -37,7 +37,7 @@ def main() -> int:
     parser.add_argument("--no-write", action="store_true", help="只打印，不写库")
     args = parser.parse_args()
 
-    from agent.tools import index as agent_index
+    from server_agent.tools import index as agent_index
 
     targets = [args.book] if args.book else books()
     for name in targets:

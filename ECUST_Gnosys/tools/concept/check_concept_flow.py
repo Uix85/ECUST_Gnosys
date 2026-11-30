@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "backend"))
+sys.path[:0] = [str(ROOT), str(ROOT / "backend")]
 
 PASS, FAIL = "  ✅", "  ❌"
 
@@ -42,7 +42,7 @@ class Checker:
 
 
 def find_position_with(book_id: str, term: str) -> tuple[int, int]:
-    from agent.tools import book as agent_book
+    from server_agent.tools import book as agent_book
     for ci in range(20):
         try:
             _, paragraphs, _ = agent_book.logical_paragraphs(book_id, ci)
@@ -61,10 +61,10 @@ def main() -> int:
     parser.add_argument("--chapter", type=int, default=None)
     args = parser.parse_args()
 
-    from agent.tools import book as agent_book
-    from agent.tools.concept import concept_skills
-    from agent.layers import l4_concept as task
-    from agent.layers.l4_selection import gate
+    from server_agent.tools import book as agent_book
+    from server_agent.tools.concept import concept_skills
+    from server_agent.layers import l4_concept as task
+    from server_agent.layers.l4_selection import gate
 
     book = args.book
     term = args.term

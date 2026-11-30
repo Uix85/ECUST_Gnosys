@@ -14,13 +14,14 @@ import json
 import unicodedata
 
 # 后端模块在 backend/：脚本已按功能分区到 tools/<区>/ 下，所以往上两级
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'backend'))
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+sys.path[:0] = [PROJECT_ROOT, os.path.join(PROJECT_ROOT, 'backend')]
 
 from reader.book_service import BOOKS_DIR, load_book_cached
 from db.schema import get_db
 from api.server import _get_chapter_slice
 from reader.auxiliary_reading import needs_semantic
-from agent.tools.book import split_sentences
+from server_agent.tools.book import split_sentences
 
 # 分句规则统一取自 agent.tools.book.split_sentences（与前端 splitSentences 同规则），
 # 本地不再另写一份 —— 三处分句器漂移过一次（词内 ASCII 句点），代价是逐句解释错位。

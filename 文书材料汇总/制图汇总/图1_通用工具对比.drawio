@@ -1,0 +1,160 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="第 1 页" id="1q_9eGxYWp-w5KsBZTLx">
+    <mxGraphModel dx="1898" dy="2030" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-8" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;font style=&quot;font-size: 36px;&quot;&gt;市面通用阅读工具&lt;/font&gt;" vertex="1">
+          <mxGeometry height="40" width="300" x="190" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-9" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;font style=&quot;font-size: 36px;&quot;&gt;“智驱思阅”&lt;/font&gt;" vertex="1">
+          <mxGeometry height="40" width="270" x="605" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-10" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontColor=#999999;" value="&lt;div style=&quot;text-align: start;&quot;&gt;&lt;b&gt;&lt;span style=&quot;font-family: 仿宋_GB2312; background-image: initial; background-position: initial; background-size: initial; background-repeat: initial; background-attachment: initial; background-origin: initial; background-clip: initial;&quot;&gt;&lt;font face=&quot;仿宋_GB2312&quot; style=&quot;font-size: 14px;&quot;&gt;Kimi、NotebookLM、Elicit等&lt;/font&gt;&lt;/span&gt;&lt;/b&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="20" width="200" x="240" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-11" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontColor=#999999;" value="&lt;div style=&quot;text-align: start;&quot;&gt;&lt;b&gt;&lt;span style=&quot;font-family: 仿宋_GB2312; background-image: initial; background-position: initial; background-size: initial; background-repeat: initial; background-attachment: initial; background-origin: initial; background-clip: initial;&quot;&gt;&lt;font face=&quot;仿宋_GB2312&quot; style=&quot;font-size: 14px;&quot;&gt;本项目&lt;/font&gt;&lt;/span&gt;&lt;/b&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="20" width="50" x="715" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="_YL6dRfH0jgyXDvyF6La-1" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="610" width="960" x="-40" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-1" parent="_YL6dRfH0jgyXDvyF6La-1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;font style=&quot;font-size: 24px;&quot;&gt;&lt;b&gt;阅读模式&lt;/b&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="76.25" width="160" y="12.708333333333332" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-2" parent="_YL6dRfH0jgyXDvyF6La-1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;font style=&quot;font-size: 24px;&quot;&gt;&lt;b&gt;证据锚定粒度&lt;/b&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="76.25" width="160" y="139.79166666666666" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-3" parent="_YL6dRfH0jgyXDvyF6La-1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;font style=&quot;font-size: 24px;&quot;&gt;&lt;b&gt;阅读空间&lt;/b&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="76.25" width="160" y="266.875" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-4" parent="_YL6dRfH0jgyXDvyF6La-1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;font style=&quot;font-size: 24px;&quot;&gt;&lt;b&gt;任务模式&lt;/b&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="76.25" width="160" y="393.9583333333333" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-6" parent="_YL6dRfH0jgyXDvyF6La-1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;span style=&quot;font-size: 24px;&quot;&gt;&lt;b&gt;人机定位&lt;/b&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="76.25" width="160" y="521.0416666666666" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-17" connectable="0" parent="_YL6dRfH0jgyXDvyF6La-1" style="group" value="" vertex="1">
+          <mxGeometry height="101.66666666666666" width="360" x="600" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-18" parent="lIeYdn2xIzmueAlL5F7Z-17" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#CCDFCB;strokeColor=#82b366;" value="" vertex="1">
+          <mxGeometry height="101.66666666666666" width="360" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-19" parent="lIeYdn2xIzmueAlL5F7Z-17" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;b style=&quot;&quot;&gt;&lt;font style=&quot;font-size: 24px;&quot;&gt;四层辅助结构驱动、对话为辅&lt;/font&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="25.42" width="315" x="22.5" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-20" parent="lIeYdn2xIzmueAlL5F7Z-17" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontColor=light-dark(#333333,#6A6A6A);" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;以全书、章节、语义、概念四层递进辅助读者&lt;span style=&quot;background-color: transparent;&quot;&gt;形成&lt;/span&gt;&lt;span style=&quot;background-color: transparent;&quot;&gt;结构化认识，再以对话解决读者零碎疑问&lt;/span&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="38.12" width="315" x="22.5" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-22" connectable="0" parent="_YL6dRfH0jgyXDvyF6La-1" style="group" value="" vertex="1">
+          <mxGeometry height="101.66666666666666" width="360" x="200" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-23" parent="lIeYdn2xIzmueAlL5F7Z-22" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#f5f5f5;fontColor=#333333;strokeColor=#666666;" value="" vertex="1">
+          <mxGeometry height="101.66666666666666" width="360" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-24" parent="lIeYdn2xIzmueAlL5F7Z-22" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;b style=&quot;&quot;&gt;&lt;font style=&quot;font-size: 24px;&quot;&gt;人机对话驱动、摘要式回答&lt;/font&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="25.42" width="300" x="30" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-25" parent="lIeYdn2xIzmueAlL5F7Z-22" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontColor=#333333;" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;问答片段化，缺乏整体结构性认识&lt;/font&gt;" vertex="1">
+          <mxGeometry height="25.42" width="215" x="72.5" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-26" connectable="0" parent="_YL6dRfH0jgyXDvyF6La-1" style="group" value="" vertex="1">
+          <mxGeometry height="101.66666666666666" width="360" x="200" y="127.08333333333333" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-27" parent="lIeYdn2xIzmueAlL5F7Z-26" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#eeeeee;strokeColor=#36393d;" value="" vertex="1">
+          <mxGeometry height="101.66666666666666" width="360" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-28" parent="lIeYdn2xIzmueAlL5F7Z-26" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;b style=&quot;&quot;&gt;&lt;font style=&quot;font-size: 24px;&quot;&gt;文档/片段引用&lt;/font&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="25.416666666666664" width="260" x="50" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-29" parent="lIeYdn2xIzmueAlL5F7Z-26" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontColor=light-dark(#333333,#6A6A6A);" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;证据难以返回原文，往往需要读者自行检索&lt;/font&gt;" vertex="1">
+          <mxGeometry height="25.42" width="270" x="45" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-30" connectable="0" parent="_YL6dRfH0jgyXDvyF6La-1" style="group" value="" vertex="1">
+          <mxGeometry height="101.66666666666666" width="360" x="200" y="381.25" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-31" parent="lIeYdn2xIzmueAlL5F7Z-30" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#eeeeee;strokeColor=#36393d;" value="" vertex="1">
+          <mxGeometry height="101.66666666666666" width="360" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-32" parent="lIeYdn2xIzmueAlL5F7Z-30" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;b style=&quot;&quot;&gt;&lt;font style=&quot;font-size: 24px;&quot;&gt;临时问答&lt;/font&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="25.416666666666664" width="260" x="50" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-33" parent="lIeYdn2xIzmueAlL5F7Z-30" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontColor=light-dark(#333333,#6A6A6A);" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;存在重复劳动、依赖提示词质量等问题&lt;/font&gt;" vertex="1">
+          <mxGeometry height="25.42" width="250" x="55" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-34" connectable="0" parent="_YL6dRfH0jgyXDvyF6La-1" style="group" value="" vertex="1">
+          <mxGeometry height="101.66666666666666" width="360" x="200" y="254.16666666666666" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-35" parent="lIeYdn2xIzmueAlL5F7Z-34" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#f5f5f5;fontColor=#333333;strokeColor=#666666;" value="" vertex="1">
+          <mxGeometry height="101.66666666666666" width="360" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-36" parent="lIeYdn2xIzmueAlL5F7Z-34" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;b style=&quot;&quot;&gt;&lt;font style=&quot;font-size: 24px;&quot;&gt;对话、原文、记忆分离&lt;/font&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="25.416666666666664" width="260" x="50" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-37" parent="lIeYdn2xIzmueAlL5F7Z-34" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontColor=light-dark(#333333,#6A6A6A);" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;阅读与问答要在不同界面跳转，阅读过程割裂、阅读记忆零碎,缺乏一体性和连贯性&lt;/font&gt;" vertex="1">
+          <mxGeometry height="38.125" width="285" x="37.5" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-38" connectable="0" parent="_YL6dRfH0jgyXDvyF6La-1" style="group" value="" vertex="1">
+          <mxGeometry height="101.66666666666666" width="360" x="200" y="508.3333333333333" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-39" parent="lIeYdn2xIzmueAlL5F7Z-38" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#f5f5f5;fontColor=#333333;strokeColor=#666666;" value="" vertex="1">
+          <mxGeometry height="101.66666666666666" width="360" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-40" parent="lIeYdn2xIzmueAlL5F7Z-38" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;b style=&quot;&quot;&gt;&lt;font style=&quot;font-size: 24px;&quot;&gt;AI提供答案&lt;/font&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="25.416666666666664" width="260" x="50" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-41" parent="lIeYdn2xIzmueAlL5F7Z-38" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontColor=light-dark(#333333,#6A6A6A);" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;读者自行判断内容对错好坏，且全程只能听信AI&lt;/font&gt;" vertex="1">
+          <mxGeometry height="25.42" width="300" x="30" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-42" connectable="0" parent="_YL6dRfH0jgyXDvyF6La-1" style="group" value="" vertex="1">
+          <mxGeometry height="101.66666666666666" width="360" x="600" y="127.08333333333333" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-43" parent="lIeYdn2xIzmueAlL5F7Z-42" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="" vertex="1">
+          <mxGeometry height="101.66666666666666" width="360" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-44" parent="lIeYdn2xIzmueAlL5F7Z-42" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;b style=&quot;&quot;&gt;&lt;font style=&quot;font-size: 24px;&quot;&gt;原文与辅助阅读一体&lt;/font&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="25.416666666666664" width="260" x="50" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-45" parent="lIeYdn2xIzmueAlL5F7Z-42" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontColor=light-dark(#333333,#6A6A6A);" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;辅助内容直接返回原文&lt;/font&gt;" vertex="1">
+          <mxGeometry height="25.416666666666664" width="190" x="85" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-46" connectable="0" parent="_YL6dRfH0jgyXDvyF6La-1" style="group" value="" vertex="1">
+          <mxGeometry height="101.68" width="360" x="600" y="254.16666666666666" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-47" parent="lIeYdn2xIzmueAlL5F7Z-46" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#CCDFCB;strokeColor=#82b366;" value="" vertex="1">
+          <mxGeometry height="101.66666666666666" width="360" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-48" parent="lIeYdn2xIzmueAlL5F7Z-46" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;b style=&quot;&quot;&gt;&lt;font style=&quot;font-size: 24px;&quot;&gt;同一阅读工作区&lt;/font&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="25.416666666666664" width="260" x="50" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-49" parent="lIeYdn2xIzmueAlL5F7Z-46" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontColor=light-dark(#333333,#6A6A6A);" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;专门设计阅读界面与交互，四层辅助内容、原文、对话同屏&lt;/font&gt;" vertex="1">
+          <mxGeometry height="38.13" width="277.5" x="50" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-50" connectable="0" parent="_YL6dRfH0jgyXDvyF6La-1" style="group" value="" vertex="1">
+          <mxGeometry height="101.66666666666666" width="360" x="600" y="381.25" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-51" parent="lIeYdn2xIzmueAlL5F7Z-50" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="" vertex="1">
+          <mxGeometry height="101.66666666666666" width="360" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-52" parent="lIeYdn2xIzmueAlL5F7Z-50" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;b style=&quot;&quot;&gt;&lt;font style=&quot;font-size: 24px;&quot;&gt;自动生成+校验&lt;/font&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="25.416666666666664" width="260" x="50" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-53" parent="lIeYdn2xIzmueAlL5F7Z-50" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontColor=light-dark(#333333,#6A6A6A);" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;后台生成，读者可以直接阅读&lt;/font&gt;" vertex="1">
+          <mxGeometry height="25.416666666666664" width="206.25" x="76.87" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-54" connectable="0" parent="_YL6dRfH0jgyXDvyF6La-1" style="group" value="" vertex="1">
+          <mxGeometry height="101.66666666666666" width="360" x="600" y="508.3333333333333" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-55" parent="lIeYdn2xIzmueAlL5F7Z-54" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#CCDFCB;strokeColor=#82b366;" value="" vertex="1">
+          <mxGeometry height="101.66666666666666" width="360" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-56" parent="lIeYdn2xIzmueAlL5F7Z-54" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;b style=&quot;&quot;&gt;&lt;font style=&quot;font-size: 24px;&quot;&gt;读者带结构判断&lt;/font&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="25.416666666666664" width="260" x="50" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="lIeYdn2xIzmueAlL5F7Z-57" parent="lIeYdn2xIzmueAlL5F7Z-54" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontColor=light-dark(#333333,#6A6A6A);" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;AI受原文证据约束，读者保留思考判断空间&lt;/font&gt;" vertex="1">
+          <mxGeometry height="25.42" width="277.5" x="41.25" y="60" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

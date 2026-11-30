@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "backend"))
+sys.path[:0] = [str(ROOT), str(ROOT / "backend")]
 
 
 def books() -> list[str]:
@@ -25,8 +25,8 @@ def books() -> list[str]:
 
 
 def scan(book: str, chapter: int | None, tree: bool) -> None:
-    from agent.tools import book as agent_book
-    from agent.tools import outline as book_outline
+    from server_agent.tools import book as agent_book
+    from server_agent.tools import outline as book_outline
 
     n_ch = 0
     while True:

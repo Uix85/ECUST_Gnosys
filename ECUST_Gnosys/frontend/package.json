@@ -1,0 +1,34 @@
+{
+  "name": "gnosys-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "typecheck": "vue-tsc --noEmit",
+    "check:imports": "node scripts/check-imports.mjs",
+    "check": "npm run typecheck && npm run check:imports",
+    "test:state": "node --test tests/workspace-state.test.mjs",
+    "build": "npm run check && vite build"
+  },
+  "dependencies": {
+    "dompurify": "3.5.0",
+    "highlight.js": "11.12.0",
+    "katex": "0.16.47",
+    "markdown-it": "14.3.3",
+    "markdown-it-texmath": "1.0.0",
+    "vue": "3.5.46"
+  },
+  "devDependencies": {
+    "@types/katex": "0.16.8",
+    "@types/markdown-it": "14.2.0",
+    "@types/node": "22.20.5",
+    "@vitejs/plugin-vue": "6.0.11",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vue-tsc": "3.3.14"
+  }
+}

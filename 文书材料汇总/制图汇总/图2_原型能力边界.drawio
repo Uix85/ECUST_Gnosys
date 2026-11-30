@@ -1,0 +1,64 @@
+<mxfile host="app.diagrams.net" agent="omp">
+  <diagram name="图2_原型能力边界" id="图2_原型能力边界">
+    <mxGraphModel dx="1327" dy="1067" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="7-rB-hRybnComazX-XPu-4" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="700" width="850" x="40" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_left_panel" parent="7-rB-hRybnComazX-XPu-4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F4FAF6;strokeColor=#9BC8AE;strokeWidth=2;arcSize=6;" value="" vertex="1">
+          <mxGeometry height="700" width="413.716814159292" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_right_panel" parent="7-rB-hRybnComazX-XPu-4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;dashed=1;dashPattern=8 4;arcSize=6;" value="" vertex="1">
+          <mxGeometry height="700" width="413.716814159292" x="436.2831858407079" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_l1" parent="7-rB-hRybnComazX-XPu-4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F3EC;strokeColor=#8FC7A8;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=16;align=center;verticalAlign=middle;" value="&lt;font style=&quot;&quot;&gt;&lt;b style=&quot;font-size: 24px;&quot;&gt;书籍导入&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;color: rgb(107, 114, 128); font-size: 14px;&quot;&gt;EPUB / TXT 接入&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="75" width="376.10619469026545" x="15.044247787610619" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_l2" parent="7-rB-hRybnComazX-XPu-4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F3EC;strokeColor=#8FC7A8;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=16;align=center;verticalAlign=middle;" value="&lt;font style=&quot;&quot;&gt;&lt;b style=&quot;font-size: 24px;&quot;&gt;文本定位&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;color: rgb(107, 114, 128); font-size: 14px;&quot;&gt;章 / 段坐标与指纹&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="75" width="376.10619469026545" x="15.044247787610619" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_l3" parent="7-rB-hRybnComazX-XPu-4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F3EC;strokeColor=#8FC7A8;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=16;align=center;verticalAlign=middle;" value="&lt;font style=&quot;&quot;&gt;&lt;b style=&quot;font-size: 24px;&quot;&gt;四层辅助内容&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;color: rgb(107, 114, 128); font-size: 14px;&quot;&gt;L1–L4 生成与展示&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="75" width="376.10619469026545" x="15.044247787610619" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_l4" parent="7-rB-hRybnComazX-XPu-4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F3EC;strokeColor=#8FC7A8;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=16;align=center;verticalAlign=middle;" value="&lt;font style=&quot;&quot;&gt;&lt;b style=&quot;font-size: 24px;&quot;&gt;Agent 任务&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;color: rgb(107, 114, 128); font-size: 14px;&quot;&gt;工具调用与执行&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="75" width="376.10619469026545" x="15.044247787610619" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_l5" parent="7-rB-hRybnComazX-XPu-4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F3EC;strokeColor=#8FC7A8;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=16;align=center;verticalAlign=middle;" value="&lt;font style=&quot;&quot;&gt;&lt;b style=&quot;font-size: 24px;&quot;&gt;笔记对话&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;color: rgb(107, 114, 128); font-size: 14px;&quot;&gt;按书保存与引用&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="75" width="376.10619469026545" x="15.044247787610619" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_l6" parent="7-rB-hRybnComazX-XPu-4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F3EC;strokeColor=#8FC7A8;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=16;align=center;verticalAlign=middle;" value="&lt;font style=&quot;&quot;&gt;&lt;b style=&quot;font-size: 24px;&quot;&gt;接口分离&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;color: rgb(107, 114, 128); font-size: 14px;&quot;&gt;Server / Agent 边界&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="75" width="376.10619469026545" x="15.044247787610619" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_l7" parent="7-rB-hRybnComazX-XPu-4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F3EC;strokeColor=#8FC7A8;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=16;align=center;verticalAlign=middle;" value="&lt;font style=&quot;&quot;&gt;&lt;b style=&quot;font-size: 24px;&quot;&gt;测试环境&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;color: rgb(107, 114, 128); font-size: 14px;&quot;&gt;离线测试与浏览器验收&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="75" width="376.10619469026545" x="15.044247787610619" y="610" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_r1" parent="7-rB-hRybnComazX-XPu-4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#b1ddf0;strokeColor=#10739e;strokeWidth=2;dashed=1;dashPattern=6 4;fontFamily=Microsoft YaHei;fontSize=14;align=center;verticalAlign=middle;" value="&lt;font style=&quot;&quot;&gt;&lt;b style=&quot;font-size: 24px;&quot;&gt;四层任务契约与材料边界&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;color: rgb(107, 114, 128); font-size: 14px;&quot;&gt;输入 / 输出 / 工具 / 预算&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="75" width="376.10619469026545" x="455.0884955752212" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_r2" parent="7-rB-hRybnComazX-XPu-4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#b1ddf0;strokeColor=#10739e;strokeWidth=2;dashed=1;dashPattern=6 4;fontFamily=Microsoft YaHei;fontSize=14;align=center;verticalAlign=middle;" value="&lt;font style=&quot;&quot;&gt;&lt;b style=&quot;font-size: 24px;&quot;&gt;上下文机制&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;color: rgb(107, 114, 128); font-size: 14px;&quot;&gt;上下文组装 / 记忆机制 / 证据检索&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="75" width="376.10619469026545" x="455.0884955752212" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_r3" parent="7-rB-hRybnComazX-XPu-4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#b1ddf0;strokeColor=#10739e;strokeWidth=2;dashed=1;dashPattern=6 4;fontFamily=Microsoft YaHei;fontSize=14;align=center;verticalAlign=middle;" value="&lt;font style=&quot;&quot;&gt;&lt;b style=&quot;font-size: 24px;&quot;&gt;工具 / 数据库 / 检索协同&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;color: rgb(107, 114, 128); font-size: 14px;&quot;&gt;只通过受控工具访问&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="75" width="376.10619469026545" x="455.0884955752212" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_r4" parent="7-rB-hRybnComazX-XPu-4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#b1ddf0;strokeColor=#10739e;strokeWidth=2;dashed=1;dashPattern=6 4;fontFamily=Microsoft YaHei;fontSize=14;align=center;verticalAlign=middle;" value="&lt;font style=&quot;&quot;&gt;&lt;b style=&quot;font-size: 24px;&quot;&gt;执行预算与恢复&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;color: rgb(107, 114, 128);&quot;&gt;&lt;font style=&quot;font-size: 14px;&quot;&gt;取消 / 重试 / 中&lt;/font&gt;&lt;font style=&quot;font-size: 14px;&quot;&gt;断恢复&lt;/font&gt;&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="75" width="376.10619469026545" x="455.0884955752212" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_r5" parent="7-rB-hRybnComazX-XPu-4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#b1ddf0;strokeColor=#10739e;strokeWidth=2;dashed=1;dashPattern=6 4;fontFamily=Microsoft YaHei;fontSize=14;align=center;verticalAlign=middle;" value="&lt;font style=&quot;&quot;&gt;&lt;b style=&quot;font-size: 24px;&quot;&gt;自动校验与质量评估&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;color: rgb(107, 114, 128); font-size: 14px;&quot;&gt;结构 / 证据 / 质量指标&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="75" width="376.10619469026545" x="455.0884955752212" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_r6" parent="7-rB-hRybnComazX-XPu-4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#b1ddf0;strokeColor=#10739e;strokeWidth=2;dashed=1;dashPattern=6 4;fontFamily=Microsoft YaHei;fontSize=14;align=center;verticalAlign=middle;" value="&lt;font style=&quot;&quot;&gt;&lt;b style=&quot;font-size: 24px;&quot;&gt;模型适配与稳定性&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;color: rgb(107, 114, 128); font-size: 14px;&quot;&gt;路由 / 成本 / 可复现&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="75" width="376.10619469026545" x="455.0884955752212" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_left_title" parent="7-rB-hRybnComazX-XPu-4" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=20;fontFamily=Microsoft YaHei;fontColor=#2E7D5B;" value="&lt;b&gt;&lt;font style=&quot;font-size: 24px;&quot;&gt;已完成原型能力&lt;/font&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="35" width="225.66371681415927" x="52.65486725663717" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_right_title" parent="7-rB-hRybnComazX-XPu-4" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=20;fontFamily=Microsoft YaHei;fontColor=#66B2FF;" value="&lt;b&gt;&lt;font style=&quot;font-size: 24px;&quot;&gt;待开展研究&lt;/font&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="35" width="225.66371681415927" x="502.4778761061946" y="20" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

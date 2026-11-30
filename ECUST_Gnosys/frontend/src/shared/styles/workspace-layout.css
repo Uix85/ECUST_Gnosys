@@ -1,0 +1,129 @@
+/* 职责：定义侧栏、拖动手柄、顶栏和导航结果布局。 */
+/* 桌面侧栏的拖拽手柄，窄屏隐藏。 */
+/* 两个手柄贴向正文所在的一侧，拖动期间全页使用缩放光标并暂停选择文本。 */
+/* 注：为 .resize-handle 设置 position、top、bottom、width、z-index 等属性 */
+.resize-handle{position:absolute;top:0;bottom:0;width:6px;z-index:8;cursor:col-resize;touch-action:none;background:transparent;outline:none}
+/* 注：为 #nav-resize 设置 right */
+#nav-resize{right:0}
+/* 注：为 #panel-resize 设置 left */
+#panel-resize{left:0}
+/* 注：为 .panel-resizing,.panel-resizing * 设置 cursor、user-select */
+.panel-resizing,.panel-resizing *{cursor:col-resize!important;user-select:none!important}
+/* 注：为 @media(max-width:800px) 设置 display */
+@media(max-width:800px){.resize-handle{display:none}}
+/* 阅读页标题、左侧功能栏和章节正文尺寸。 */
+/* 注：为 .reading-header 设置 display、align-items、gap、flex-wrap、padding 等属性 */
+.reading-header{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;padding:14px 22px 12px;border-bottom:1px solid var(--line);background:#fff;flex-shrink:0}
+/* 注：为 .reading-heading 设置 min-width、flex */
+.reading-heading{min-width:0;flex:1 1 300px}
+/* 注：为 .reading-heading .eyebrow 设置 margin */
+.reading-heading .eyebrow{margin:0 0 4px}
+/* 注：为 .reading-heading h1 设置 margin、font-size、line-height、letter-spacing、overflow-wrap */
+.reading-heading h1{margin:0;font-size:24px;line-height:1.35;letter-spacing:-.4px;overflow-wrap:anywhere}
+/* 注：为 .reading-controls 设置 display、align-items、justify-content、gap、flex-wrap 等属性 */
+.reading-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-left:auto}
+/* 固定宽度的功能栏参与主布局，设置入口前的自动外边距把它推到底部。 */
+/* 注：为 .function-board 设置 flex、width、min-width、max-width、display 等属性 */
+.function-board{flex:0 0 var(--rail-width);width:var(--rail-width);min-width:0;max-width:var(--rail-width);display:flex;flex-direction:column;align-items:center;gap:7px;padding:8px 0;background:#f8fafc;border-right:1px solid var(--line);overflow-y:auto;overflow-x:hidden;resize:none}
+/* 注：为 .function-top,.function-nav 设置 display、flex-direction、gap、align-items、flex 等属性 */
+.function-top,.function-nav{display:flex;flex-direction:column;gap:5px;align-items:center;flex:none;width:100%}
+/* 注：为 .function-divider 设置 width、height、background、margin、flex */
+.function-divider{width:72%;height:1px;background:var(--line);margin:4px 0;flex:none}
+/* 注：为 .rail-settings-divider 设置 margin-top */
+.rail-settings-divider{margin-top:auto}
+/* 注：为 .function-board .rail-button,.function-board .icon-button 设置 width、height、min-width、min-height、max-width 等属性 */
+.function-board .rail-button,.function-board .icon-button{width:34px;height:34px;min-width:34px;min-height:34px;max-width:34px;max-height:34px;padding:0;border:0;background:transparent;border-radius:7px;display:grid;place-items:center;font-size:13px;color:var(--ink);flex:none}
+/* 注：为 .function-board .rail-glyph 设置 font */
+.function-board .rail-glyph{font:600 18px/1 ui-monospace,SFMono-Regular,Consolas,monospace}
+/* 注：为 .function-board .icon-button svg 设置 width、height */
+.function-board .icon-button svg{width:22px;height:22px}
+/* 注：为 .function-board .rail-button:hover,.function-board .icon-button:hover 设置 background、color */
+.function-board .rail-button:hover,.function-board .icon-button:hover{background:var(--blue-soft);color:var(--blue)}
+/* 注：为 .function-board #toggle-semantic-rail[aria-pressed="false"] 设置 color、opacity */
+.function-board #toggle-semantic-rail[aria-pressed="false"]{color:var(--muted);opacity:.55}
+/* 注：为 .reader-page .workspace 设置 height */
+.reader-page .workspace{height:100vh;height:100dvh}
+/* 正文容器阻止滚动链传到外层，并为定位留出顶部空间。 */
+/* 注：为 #reader-scroll 设置 scroll-padding-top、overscroll-behavior-y */
+#reader-scroll{scroll-padding-top:18px;overscroll-behavior-y:contain}
+/* 注：为 #chapter-view 设置 padding */
+#chapter-view{padding:26px 38px 90px}
+/* 窄屏缩小正文页边距，章标题和排版控件可换行布局。 */
+/* 注：为 @media(max-width:1200px) 设置 padding、align-items、font-size */
+@media(max-width:1200px){.reading-header{padding:12px 16px 10px;align-items:flex-start}.reading-heading h1{font-size:21px}#chapter-view{padding:22px 24px 70px}}
+/* 注：为 @media(max-width:800px) 设置 padding、flex、width、justify-content */
+@media(max-width:800px){.reading-header{padding:10px 12px}.reading-heading{flex:1 1 100%}.reading-controls{width:100%;justify-content:flex-start}}
+/* 目录、搜索命中和书签在窄侧栏内允许换行。 */
+/* 导航结果单独纵向滚动，允许列收窄，避免横向撑开侧栏。 */
+/* 注：为 .nav-results 设置 overflow-y、overflow-x、min-width */
+.nav-results{overflow-y:auto;overflow-x:hidden;min-width:0}
+/* 注：为 .toc-row 设置 min-width */
+.toc-row{min-width:0}
+/* 注：为 .toc-row button 设置 min-width、overflow-wrap、word-break */
+.toc-row button{min-width:0;overflow-wrap:anywhere;word-break:break-word}
+/* 注：为 .search-result,.bookmark-row 设置 min-width、overflow-wrap */
+.search-result,.bookmark-row{min-width:0;overflow-wrap:anywhere}
+/* 注：为 .search-result button 设置 width、min-width、overflow-wrap、word-break */
+.search-result button{width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+/* 注：为 .search-result .search-hit 设置 white-space、text-align、line-height、padding */
+.search-result .search-hit{white-space:normal;text-align:left;line-height:1.55;padding:8px 10px}
+/* 高亮标签使用搜索结果的文本偏移由 搜索组件 插入。 */
+/* 注：为 .search-hit mark 设置 background、color、padding、border-radius */
+.search-hit mark{background:#ffe08a;color:inherit;padding:0 1px;border-radius:2px}
+/* 注：为 .search-result small 设置 overflow-wrap */
+.search-result small{overflow-wrap:anywhere}
+/* 书签标题用弹性宽度换行，删除按钮保持自身尺寸。 */
+/* 注：为 .bookmark-row 设置 display、flex-wrap、gap、align-items */
+.bookmark-row{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start}
+/* 注：为 .bookmark-row button:first-child 设置 flex、min-width、overflow-wrap */
+.bookmark-row button:first-child{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}
+/* 注：为 .bookmark-row button:last-child 设置 flex */
+.bookmark-row button:last-child{flex:none}
+/* 普通工作区预留顶部应用栏高度，阅读页由更具体的选择器使用满屏。 */
+/* 注：为 :root 设置 --appbar-height */
+:root{--appbar-height:64px}
+/* 注：为 .appbar 设置 height */
+.appbar{height:var(--appbar-height)}
+/* 注：为 .workspace 设置 height */
+.workspace{height:calc(100vh - var(--appbar-height));height:calc(100dvh - var(--appbar-height))}
+/* 注：为 .appbar-left,.appbar-right 设置 display、align-items、gap */
+.appbar-left,.appbar-right{display:flex;align-items:center;gap:8px}
+/* 注：为 .appbar-right 设置 margin-left */
+.appbar-right{margin-left:auto}
+/* 注：为 .reader-page .appbar 设置 padding */
+.reader-page .appbar{padding:0 16px}
+/* 注：为 .icon-button 设置 display、place-items、width、height、padding 等属性 */
+.icon-button{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);text-decoration:none;flex:none}
+/* 注：为 .icon-button svg 设置 width、height、fill、stroke、stroke-width 等属性 */
+.icon-button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* 注：为 .icon-button:hover 设置 background、border-color、color、text-decoration */
+.icon-button:hover{background:var(--blue-soft);border-color:#b5c9eb;color:var(--blue);text-decoration:none}
+/* 注：在 @media(max-width:800px) 条件下启用下面的样式规则 */
+@media(max-width:800px){
+ /* 小屏左栏避开功能栏，右栏最大宽度同样留出功能栏空间。 */
+ /* 注：为 .reader-page .navigation 设置 top、left */
+ .reader-page .navigation{top:0;left:var(--rail-width)}
+ /* 注：为 .reader-page .inspector 设置 top、max-width */
+ .reader-page .inspector{top:0;max-width:calc(100vw - var(--rail-width))}
+ /* 注：为 .reader-page .reading 设置 min-width */
+ .reader-page .reading{min-width:0}
+/* 注：结束上方规则块，恢复外层样式作用范围 */
+}
+/* 注：为 .nav-footer .chapter-pager 设置 display、align-items、justify-content、gap、padding 等属性 */
+.nav-footer .chapter-pager{display:flex;align-items:center;justify-content:center;gap:8px;padding:2px 6px;border:1px solid var(--line);border-radius:8px;background:#fff}
+/* 注：为 .nav-footer .pager-button 设置 display、place-items、width、height、padding 等属性 */
+.nav-footer .pager-button{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--ink);flex:none}
+/* 注：为 .nav-footer .pager-button svg 设置 width、height */
+.nav-footer .pager-button svg{width:15px;height:15px}
+/* 注：为 .nav-footer .pager-button:hover 设置 background、color */
+.nav-footer .pager-button:hover{background:var(--blue-soft);color:var(--blue)}
+/* 注：为 .nav-footer .pager-button:disabled 设置 opacity、background */
+.nav-footer .pager-button:disabled{opacity:.35;background:transparent}
+/* 为章号保留固定最小宽度，翻页时数字位数变化不会挤动按钮。 */
+/* 注：为 .nav-footer #chapter-counter 设置 min-width、text-align、color、font-size、white-space */
+.nav-footer #chapter-counter{min-width:64px;text-align:center;color:var(--muted);font-size:11px;white-space:nowrap}
+/* 标题和箭头大小读取 阅读组件 按目录深度设置的变量。 */
+/* 注：为 .toc-row button:not(.toc-fold) 设置 font-size */
+.toc-row button:not(.toc-fold){font-size:var(--toc-title-size,13.5px)}
+/* 注：为 .toc-row .toc-fold svg 设置 display、width、height、fill、stroke 等属性 */
+.toc-row .toc-fold svg{display:block;width:var(--toc-fold-size,15.5px);height:var(--toc-fold-size,15.5px);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}

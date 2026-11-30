@@ -1,11 +1,6 @@
-"""Run the standalone model execution service."""
+"""Run the standalone Agent model execution service on port 8124."""
 
 import os
-import sys
-from pathlib import Path
-
-BACKEND_DIR = Path(__file__).resolve().parent / "backend"
-sys.path.insert(0, str(BACKEND_DIR))
 
 import uvicorn
 from agent.service import app

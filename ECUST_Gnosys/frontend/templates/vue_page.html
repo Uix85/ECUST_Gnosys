@@ -1,0 +1,45 @@
+{#
+职责：提供 FastAPI 页面壳并注入当前页面参数和 Vue 资源。
+H001 自下方 doctype 起计数，空行占用行号。
+H001  使用 HTML 标准渲染模式
+H002  放置 html 节点
+H003  放置 head 节点
+H004  放置 meta 节点
+H005  放置 meta 节点
+H006  title，插入当前页面或组件数据
+H007  在页面头部依次载入清单列出的 CSS 文件
+H008  关闭 head 元素，结束该结构的内容
+H009  body（{{ 'reader-page' if page == 'reader' else 'library-page' }}），插入当前页面或组件数据
+H010  在服务端执行模板条件或循环「if assets」
+H011  div（gnosys-app），插入当前页面或组件数据
+H012  阅读页额外携带书籍 ID、初始章节和笔记模式
+H013  p（muted），显示「正在载入…」
+H014  关闭 div 元素，结束该结构的内容
+H015  将书库版本和更新日志编码为前端读取的 JSON 数据
+H016  依次加载开发客户端或生产入口模块
+H017  在服务端执行模板条件或循环「else」
+H018  main，显示「阅读器尚未构建」
+H019  在服务端执行模板条件或循环「endif」
+H020  关闭 body 元素，结束该结构的内容
+H021  关闭 html 元素，结束该结构的内容
+#}<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ title }} · Gnosys</title>
+  {% for href in assets.get('styles', []) %}<link rel="stylesheet" href="{{ href }}">{% endfor %}
+</head>
+<body class="{{ 'reader-page' if page == 'reader' else 'library-page' }}">
+  {% if assets %}
+    <div id="gnosys-app" data-page="{{ page }}"
+         {% if page == 'reader' %}data-book-id="{{ book_id }}" data-chapter-index="{{ chapter_idx }}" data-note-mode="{{ 'true' if note_mode else 'false' }}"{% endif %}>
+      <p class="muted">正在载入…</p>
+    </div>
+    {% if page == 'library' %}<script id="gnosys-release" type="application/json">{{ release | tojson }}</script>{% endif %}
+    {% for src in assets.scripts %}<script type="module" src="{{ src }}"></script>{% endfor %}
+  {% else %}
+    <main><h1>阅读器尚未构建</h1><p>在 frontend 目录运行 npm run build，然后刷新页面。</p></main>
+  {% endif %}
+</body>
+</html>

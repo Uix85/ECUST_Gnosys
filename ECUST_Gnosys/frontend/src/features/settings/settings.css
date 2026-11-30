@@ -1,0 +1,33 @@
+/* 职责：排列设置表单、字段说明与操作区。 */
+/* 注：为 .settings-shell 设置 max-width、margin、padding */
+.settings-shell{max-width:780px;margin:0 auto;padding:64px 24px 60px}
+/* 注：为 .settings-back 设置 display、align-items、justify-content、width、min-width 等属性 */
+.settings-back{display:flex;align-items:center;justify-content:center;width:max-content;min-width:52px;height:32px;margin:0 0 16px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font-size:13px;line-height:1;text-align:center;text-decoration:none}
+/* 注：为 .settings-back:hover 设置 background、border-color、color、text-decoration */
+.settings-back:hover{background:var(--blue-soft);border-color:#b5c9eb;color:var(--blue);text-decoration:none}
+/* 注：为 .settings-card 设置 background、border、border-radius、padding、margin-top */
+.settings-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-top:16px}
+/* 注：为 .settings-card h2 设置 margin、font-size */
+.settings-card h2{margin:0 0 4px;font-size:15px}
+/* 注：为 .settings-card p.hint 设置 margin、font-size、color */
+.settings-card p.hint{margin:0 0 14px;font-size:12px;color:var(--muted)}
+/* 注：为 .settings-row 设置 display、grid-template-columns、gap、align-items、padding 等属性 */
+.settings-row{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:6px 16px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+/* 注：为 .settings-row:first-of-type 设置 border-top */
+.settings-row:first-of-type{border-top:0}
+/* 注：为 .settings-row label 设置 font-size */
+.settings-row label{font-size:13px}
+/* 注：为 .settings-row .meta 设置 grid-column、font-size、color */
+.settings-row .meta{grid-column:1;font-size:11px;color:var(--muted)}
+/* 注：为 .settings-row input[type=text],.settings-row input[type=password],.sett… 设置 width、padding、border、border-radius、background 等属性 */
+.settings-row input[type=text],.settings-row input[type=password],.settings-row input[type=number]{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px}
+/* 注：为 .settings-row.checkbox 设置 grid-template-columns */
+.settings-row.checkbox{grid-template-columns:minmax(0,1fr) auto}
+/* 注：为 .settings-foot 设置 display、align-items、gap、margin-top、flex-wrap */
+.settings-foot{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+/* 注：为 .settings-foot .muted 设置 font-size */
+.settings-foot .muted{font-size:12px}
+/* 注：为 .settings-ok 设置 color */
+.settings-ok{color:#15803d}
+/* 注：为 #paths 设置 margin-top、font-size */
+#paths{margin-top:22px;font-size:12px}
