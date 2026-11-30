@@ -40,7 +40,7 @@ JSON API 错误统一为：
 | `POST` | `/agent/v1/executions/{execution_id}/cancel` | 请求取消执行 |
 | `DELETE` | `/agent/v1/sessions/{session_key}` | 清除 Agent 侧对话历史 |
 
-执行请求模型在 `backend/agent/protocol.py` 中定义。Agent 只接收任务、模型配置和工具描述；需要读取书籍、保存结果或校验提交时，通过 Server 的内部回调完成。书籍、笔记、任务和对话业务记录归 Server 管理；Agent 的 SQLite 文件保存执行状态、事件和 SDK 会话。
+执行请求模型在 `agent/protocol.py` 中定义。Agent 只接收任务、模型配置和工具描述；需要读取书籍、保存结果或校验提交时，通过 Server 的内部回调完成。书籍、笔记、任务和对话业务记录归 Server 管理；Agent 的 SQLite 文件保存执行状态、事件和 SDK 会话。
 
 ## 本地启动
 

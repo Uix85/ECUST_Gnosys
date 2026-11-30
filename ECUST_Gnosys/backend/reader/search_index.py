@@ -6,7 +6,7 @@ application data, and a search cache must not grow their binary size.
 
 import threading
 
-from agent.tools.book import normalize_text
+from server_agent.tools.book import normalize_text
 
 _LOCK = threading.Lock()
 _CACHE: dict[str, tuple[tuple[int, str | None], list[tuple[int, int, str]], dict[str, list[int]]]] = {}

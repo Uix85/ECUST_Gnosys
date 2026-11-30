@@ -13,7 +13,7 @@ from unittest.mock import patch
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "backend"), str(ROOT / "tests")]
+sys.path[:0] = [str(ROOT), str(ROOT / "backend"), str(ROOT / "tests")]
 
 import httpx
 from httpx import ASGITransport, AsyncClient
@@ -99,7 +99,7 @@ class AgentServiceTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_server_adapter_runs_tool_over_http_callback(self):
         from server import app as server_app
-        from agent.remote import execute_agent
+        from server_agent.remote import execute_agent
 
         class AppRouter(httpx.AsyncBaseTransport):
             async def handle_async_request(self, request):

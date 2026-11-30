@@ -1,15 +1,15 @@
-{
-  "compilerOptions": {
-    "target": "ES2022",
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "strict": true,
-    "noEmit": true,
-    "isolatedModules": true,
-    "verbatimModuleSyntax": true,
-    "skipLibCheck": true,
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "types": ["vite/client"]
-  },
-  "include": ["src/**/*.ts", "src/**/*.vue", "vite.config.ts"]
-}
+{  // 注：开始该配置对象
+  "compilerOptions": {  // 注：开始定义 TypeScript 编译和类型检查选项
+    "target": "ES2022",  // 注：按 ES2022 处理语法和编译目标
+    "module": "ESNext",  // 注：选择模块生成方式，匹配对应的运行环境
+    "moduleResolution": "Bundler",  // 注：匹配 Vite 打包器或 Node.js 的模块查找规则
+    "strict": true,  // 注：启用 TypeScript 的严格类型检查
+    "noEmit": true,  // 注：只做类型检查，浏览器产物交给 Vite 生成
+    "isolatedModules": true,  // 注：确保各模块可以分别转换
+    "verbatimModuleSyntax": true,  // 注：保留运行时导入，明确区分类型导入
+    "skipLibCheck": true,  // 注：跳过依赖声明文件内部的完整检查
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],  // 注：在类型检查中提供 ES2022 和浏览器 DOM 能力
+    "types": ["vite/client"]  // 注：加载 Vite 提供的客户端类型
+  },  // 注：结束当前配置分组
+  "include": ["src/**/*.ts", "src/**/*.vue", "vite.config.ts"]  // 注：规定纳入此工程类型检查的源码和配置文件
+}  // 注：结束当前配置分组

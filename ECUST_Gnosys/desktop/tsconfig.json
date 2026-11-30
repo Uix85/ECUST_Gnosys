@@ -1,13 +1,13 @@
-{
-  "compilerOptions": {
-    "target": "ES2022",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "rootDir": "src",
-    "outDir": "dist",
-    "strict": true,
-    "noEmitOnError": true,
-    "skipLibCheck": true
-  },
-  "include": ["src/**/*.ts"]
-}
+{  // 注：开始该配置对象
+  "compilerOptions": {  // 注：开始定义 TypeScript 编译和类型检查选项
+    "target": "ES2022",  // 注：按 ES2022 处理语法和编译目标
+    "module": "NodeNext",  // 注：选择模块生成方式，匹配对应的运行环境
+    "moduleResolution": "NodeNext",  // 注：匹配 Vite 打包器或 Node.js 的模块查找规则
+    "rootDir": "src",  // 注：以 src 作为 Electron 主进程代码的编译根目录
+    "outDir": "dist",  // 注：将编译好的 Electron 主进程模块写入 dist
+    "strict": true,  // 注：启用 TypeScript 的严格类型检查
+    "noEmitOnError": true,  // 注：有 TypeScript 错误时不生成主进程产物
+    "skipLibCheck": true  // 注：跳过依赖声明文件内部的完整检查
+  },  // 注：结束当前配置分组
+  "include": ["src/**/*.ts"]  // 注：规定纳入此工程类型检查的源码和配置文件
+}  // 注：结束当前配置分组

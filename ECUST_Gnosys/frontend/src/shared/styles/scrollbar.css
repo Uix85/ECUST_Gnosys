@@ -1,14 +1,27 @@
+/* 职责：定义阅读器滚动条与滚动提示的视觉样式。 */
+/* 注：为 :root 设置 --sb-thumb、--sb-thumb-hover */
 :root{--sb-thumb:rgba(111,137,171,.62);--sb-thumb-hover:rgba(82,112,150,.78)}
     /* 透明滑块仍保留滚动区域和滚动操作，scrolling 类只切换颜色。 */
+    /* 注：为 *::-webkit-scrollbar 设置 width、height */
     *::-webkit-scrollbar { width:6px; height:6px; }
+    /* 注：为 *::-webkit-scrollbar-track 设置 background */
     *::-webkit-scrollbar-track { background:transparent; }
+    /* 注：为 *::-webkit-scrollbar-corner 设置 background */
     *::-webkit-scrollbar-corner { background:transparent; }
+    /* 注：为 *::-webkit-scrollbar-button 设置 display */
     *::-webkit-scrollbar-button { display:none; }
+    /* 注：为 *::-webkit-scrollbar-thumb 设置 background、border-radius */
     *::-webkit-scrollbar-thumb { background:transparent; border-radius:999px; }
+    /* 注：为 .scrolling::-webkit-scrollbar-thumb 设置 background */
     .scrolling::-webkit-scrollbar-thumb { background:var(--sb-thumb); }
     /* 不支持 WebKit 滚动条伪元素时使用标准的 scrollbar-color。 */
+    /* 注：为 .scrolling::-webkit-scrollbar-thumb:hover 设置 background */
     .scrolling::-webkit-scrollbar-thumb:hover { background:var(--sb-thumb-hover); }
+    /* 注：在 @supports not selector(::-webkit-scrollbar) 条件下启用下面的样式规则 */
     @supports not selector(::-webkit-scrollbar) {
+        /* 注：为 * 设置 scrollbar-width、scrollbar-color */
         * { scrollbar-width:thin; scrollbar-color:transparent transparent; }
+        /* 注：为 .scrolling 设置 scrollbar-color */
         .scrolling { scrollbar-color:var(--sb-thumb) transparent; }
+    /* 注：结束上方规则块，恢复外层样式作用范围 */
     }

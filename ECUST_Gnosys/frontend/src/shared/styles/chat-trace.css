@@ -1,20 +1,37 @@
+/* 职责：定义对话工具轨迹、折叠控件和状态样式。 */
 /* 对话消息中的可折叠执行过程以及工具状态。 */
+/* 注：为 .chat-trace 设置 margin、border、border-radius、background、font-size */
 .chat-trace{margin:2px 0 10px;border:1px solid var(--line);border-radius:8px;background:#f8fafd;font-size:12px}
+/* 注：为 .chat-trace summary 设置 cursor、list-style、display、align-items、gap 等属性 */
 .chat-trace summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;padding:7px 10px;color:var(--muted);font-size:11px}
 /* 隐藏浏览器原有折叠标记，再根据 details 的 open 属性绘制箭头。 */
+/* 注：为 .chat-trace summary::-webkit-details-marker 设置 display */
 .chat-trace summary::-webkit-details-marker{display:none}
+/* 注：为 .chat-trace summary::before 设置 content、color、flex */
 .chat-trace summary::before{content:'▸';color:var(--muted);flex:none}
+/* 注：为 .chat-trace[open] summary::before 设置 content */
 .chat-trace[open] summary::before{content:'▾'}
+/* 注：为 .chat-trace-body 设置 border-top、padding */
 .chat-trace-body{border-top:1px solid var(--line);padding:8px 10px 10px}
 /* 执行过程保留原换行，长文本和工具清单分别限高滚动。 */
+/* 注：为 .chat-trace-reasoning 设置 margin、white-space、overflow-wrap、max-height、overflow 等属性 */
 .chat-trace-reasoning{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;color:var(--muted);font:inherit;font-size:11px;line-height:1.6}
+/* 注：为 .chat-trace-tools 设置 list-style、margin、padding、display、gap 等属性 */
 .chat-trace-tools{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:260px;overflow:auto}
 /* 工具列表按名称、参数、状态三列排列，错误可跨后两列显示。 */
+/* 注：为 .chat-trace-tool 设置 display、grid-template-columns、gap、align-items、padding 等属性 */
 .chat-trace-tool{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 8px;align-items:start;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+/* 注：为 .chat-trace-tool-name 设置 font、color、white-space */
 .chat-trace-tool-name{font:11px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--blue);white-space:nowrap}
+/* 注：为 .chat-trace-tool-args 设置 font-size、color、overflow-wrap */
 .chat-trace-tool-args{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+/* 注：为 .chat-trace-tool-status 设置 font-size、color、white-space */
 .chat-trace-tool-status{font-size:10px;color:var(--muted);white-space:nowrap}
+/* 注：为 .chat-trace-tool.ok .chat-trace-tool-status 设置 color */
 .chat-trace-tool.ok .chat-trace-tool-status{color:#15803d}
+/* 注：为 .chat-trace-tool.error .chat-trace-tool-status,.chat-trace-tool.blocked… 设置 color */
 .chat-trace-tool.error .chat-trace-tool-status,.chat-trace-tool.blocked .chat-trace-tool-status{color:#a32e37}
+/* 注：为 .chat-trace-tool-error 设置 grid-column、font-size、color、overflow-wrap */
 .chat-trace-tool-error{grid-column:2 / -1;font-size:10px;color:#a32e37;overflow-wrap:anywhere}
+/* 注：为 @media(prefers-reduced-motion:reduce) 设置 transition */
 @media(prefers-reduced-motion:reduce){.chat-trace summary::before{transition:none}}

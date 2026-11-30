@@ -12,6 +12,7 @@ server.py 只保留路由；本模块是阅读器全部基础逻辑的唯一承�
 import os
 import re
 import json
+from collections import OrderedDict
 from typing import Optional, List, Dict
 from urllib.parse import unquote
 
@@ -693,6 +694,8 @@ _book_cache: Dict[str, dict] = {}  # book_id → {Book object, db_path}
 _unified_html_cache: Dict[str, str] = {}  # book_id → 拼接全书的 HTML（已注入锚点）
 _spine_offsets_cache: Dict[str, List[int]] = {}  # book_id → spine 文件字节偏移（与统一HTML同构建）
 _anchor_map_cache: Dict[str, Dict[str, int]] = {}  # book_id → {anchor id: 章节索引}
+_rendered_spine_cache: OrderedDict[tuple[str, int], str] = OrderedDict()  # 最近使用的 spine HTML，阅读单章时按需构建
+_chapter_slice_cache: OrderedDict[tuple[str, int], tuple[dict, str, int]] = OrderedDict()  # 最近章节切片，避免返回阅读过的章节时重复解析
 
 
 def clear_book_caches(book_id: str) -> None:
@@ -702,6 +705,10 @@ def clear_book_caches(book_id: str) -> None:
     _unified_html_cache.pop(book_id, None)
     _spine_offsets_cache.pop(book_id, None)
     _anchor_map_cache.pop(book_id, None)
+    for key in [key for key in _rendered_spine_cache if key[0] == book_id]:
+        _rendered_spine_cache.pop(key, None)
+    for key in [key for key in _chapter_slice_cache if key[0] == book_id]:
+        _chapter_slice_cache.pop(key, None)
     if hasattr(_get_toc_pages, '_cache'):
         _get_toc_pages._cache.pop(book_id + '_pages', None)
 
@@ -882,6 +889,47 @@ def _chapter_slice_anchors(chapters: List[dict], toc_pages: List[dict],
 
 # ── 锚点 → 章节索引 映射（用于正文内超链接跳转）──
 
+def _fast_anchor_chapter_map(book: Book, toc_pages: List[dict], chapters: List[dict]) -> Optional[Dict[str, int]]:
+    """按原始 spine HTML 建立锚点映射；章节边界落在不同 spine 时无需拼接或解析全书。"""
+    if not chapters:
+        return {}
+    spine_indexes = {item.order: index for index, item in enumerate(book.spine)}
+    chapter_starts = []
+    for chapter_idx, chapter in enumerate(chapters):
+        order = toc_pages[chapter['start_page']].get('spine_order')
+        spine_idx = 0 if chapter_idx == 0 else spine_indexes.get(order)
+        if spine_idx is None or (chapter_starts and spine_idx <= chapter_starts[-1][0]):
+            return None
+        chapter_starts.append((spine_idx, chapter_idx))
+
+    id_to_ch: Dict[str, int] = {}
+    targets: set[str] = set()
+    for spine_idx, spine in enumerate(book.spine):
+        chapter_idx = 0
+        for start_idx, candidate_idx in chapter_starts:
+            if start_idx > spine_idx:
+                break
+            chapter_idx = candidate_idx
+        for anchor in re.findall(r'''\bid\s*=\s*["']([^"']+)["']''', spine.content, flags=re.I):
+            id_to_ch.setdefault(anchor, chapter_idx)
+        for _, anchor in re.findall(r'''href=["']([^"']*)#([^"']+)["']''', spine.content, flags=re.I):
+            try:
+                targets.add(unquote(anchor))
+            except Exception:
+                targets.add(anchor)
+
+    # Text-detected headings may receive their IDs only during rendering; TOC anchors
+    # already contain the same deterministic IDs and their owning chapter.
+    for chapter_idx, chapter in enumerate(chapters):
+        end_page = chapters[chapter_idx + 1]['start_page'] if chapter_idx + 1 < len(chapters) else len(toc_pages)
+        for page in toc_pages[chapter['start_page']:end_page]:
+            anchor = page.get('anchor')
+            if anchor:
+                id_to_ch.setdefault(anchor, chapter_idx)
+
+    return {target: id_to_ch[target] for target in targets if target in id_to_ch}
+
+
 def _get_anchor_chapter_map(book_id: str, book: Book) -> Dict[str, int]:
     """【锚点映射】建立 anchor id → 章节索引 的映射，供正文内超链接跳转定位。
 
@@ -892,6 +940,11 @@ def _get_anchor_chapter_map(book_id: str, book: Book) -> Dict[str, int]:
         return _anchor_map_cache[book_id]
     toc_pages = _get_toc_pages(book_id, book)
     chapters = _build_chapters(toc_pages)
+    fast_map = _fast_anchor_chapter_map(book, toc_pages, chapters)
+    if fast_map is not None:
+        _anchor_map_cache[book_id] = fast_map
+        return fast_map
+
     unified = _get_unified_html_cached(book_id, book)
 
     # 第一遍：收集全书所有 id → 首次出现的章节
@@ -1007,6 +1060,114 @@ def _slice_content(full_html: str, anchor: str, next_anchor: Optional[str]) -> s
                 result = full_html[start_tag:end_tag]
 
     return _balance_divs(result)
+
+
+def _rendered_spine_html(book_id: str, book: Book, spine_idx: int) -> str:
+    """按需生成单个 spine 的 HTML，只保留最近访问的若干项。"""
+    key = (book_id, spine_idx)
+    cached = _rendered_spine_cache.pop(key, None)
+    if cached is not None:
+        _rendered_spine_cache[key] = cached
+        return cached
+    chapter = book.spine[spine_idx]
+    html = _chapter_html(chapter, book.metadata.title, os.path.join(BOOKS_DIR, book_id, 'images'))
+    _rendered_spine_cache[key] = html
+    while len(_rendered_spine_cache) > 12:
+        _rendered_spine_cache.popitem(last=False)
+    return html
+
+
+def get_chapter_slice(book_id: str, book: Book, chapter_idx: int):
+    """提取一章 HTML。优先只解析该章涉及的 spine，边界不明确时回退全书切片。"""
+    toc_pages = _get_toc_pages(book_id, book)
+    chapters = _build_chapters(toc_pages)
+    if chapter_idx < 0 or chapter_idx >= len(chapters):
+        from fastapi import HTTPException
+        raise HTTPException(status_code=404, detail="Chapter not found")
+    cache_key = (book_id, chapter_idx)
+    cached = _chapter_slice_cache.pop(cache_key, None)
+    if cached is not None:
+        _chapter_slice_cache[cache_key] = cached
+        return chapters, cached[0], cached[1]
+
+    chapter = chapters[chapter_idx]
+    start_page = toc_pages[chapter['start_page']]
+    next_chapter = chapters[chapter_idx + 1] if chapter_idx + 1 < len(chapters) else None
+    end_page = toc_pages[next_chapter['start_page']] if next_chapter else None
+    spine_indexes = {item.order: index for index, item in enumerate(book.spine)}
+    start_order = start_page.get('spine_order')
+    end_order = end_page.get('spine_order') if end_page else None
+    start_spine = 0 if chapter_idx == 0 else spine_indexes.get(start_order)
+    end_spine = spine_indexes.get(end_order) if end_page else None
+
+    # Missing spine coordinates or a same-spine boundary without an end anchor need
+    # the established full-document slicer to preserve its exact fallback behavior.
+    can_slice_locally = isinstance(start_spine, int) and 0 <= start_spine < len(book.spine)
+    if end_page and not isinstance(end_spine, int):
+        can_slice_locally = False
+    if end_page and end_spine is not None and end_spine < start_spine:
+        can_slice_locally = False
+    start_anchor = '' if chapter_idx == 0 else (start_page.get('anchor') or '')
+    end_anchor = (end_page.get('anchor') or '') if end_page else ''
+    if end_page and end_spine == start_spine and not end_anchor:
+        can_slice_locally = False
+
+    if can_slice_locally:
+        selected_end = (end_spine + 1) if end_page and end_anchor else (end_spine if end_page else len(book.spine))
+        if selected_end <= start_spine:
+            can_slice_locally = False
+
+    if can_slice_locally:
+        rendered = {
+            spine_idx: _rendered_spine_html(book_id, book, spine_idx)
+            for spine_idx in range(start_spine, selected_end)
+        }
+        first_html = rendered[start_spine]
+        first_pattern = f'id="{start_anchor}"' if start_anchor else ''
+        first_pos = first_html.find(first_pattern) if first_pattern else -1
+        if first_pos >= 0 and first_html.find(first_pattern, first_pos + len(first_pattern)) >= 0:
+            first_pos = -1
+        if start_anchor and first_pos < 0:
+            start_anchor = ''  # 未找到或重复时，回退到本章起始 spine 边界
+
+        last_html = rendered.get(end_spine) if end_page and end_anchor else None
+        end_pattern = f'id="{end_anchor}"' if end_anchor else ''
+        end_pos = last_html.find(end_pattern) if last_html is not None else -1
+        if end_pos >= 0 and last_html.find(end_pattern, end_pos + len(end_pattern)) >= 0:
+            end_pos = -1
+        if end_anchor and end_pos < 0:
+            end_anchor = ''  # 未找到或重复时，回退到下一章起始 spine 边界
+            if end_spine == start_spine:
+                can_slice_locally = False
+
+    if can_slice_locally:
+        if start_spine == end_spine and end_page:
+            html = _slice_content(rendered[start_spine], start_anchor, end_anchor or None)
+        else:
+            pieces = []
+            if start_anchor:
+                pieces.append(first_html[_find_tag_start(first_html, first_pos):])
+            else:
+                pieces.append(first_html)
+            for spine_idx in range(start_spine + 1, selected_end):
+                spine_html = rendered[spine_idx]
+                if end_page and not end_anchor and spine_idx == end_spine:
+                    break
+                if end_page and end_anchor and spine_idx == end_spine:
+                    pieces.append(spine_html[:_find_tag_start(spine_html, end_pos)])
+                    break
+                pieces.append(spine_html)
+            html = _balance_divs(''.join(pieces))
+    else:
+        unified = _get_unified_html_cached(book_id, book)
+        start_anchor, end_anchor = _chapter_slice_anchors(chapters, toc_pages, book, book_id, chapter_idx)
+        html = _slice_content(unified, start_anchor, end_anchor)
+
+    cached = (chapter, html, len(chapters))
+    _chapter_slice_cache[cache_key] = cached
+    while len(_chapter_slice_cache) > 8:
+        _chapter_slice_cache.popitem(last=False)
+    return chapters, chapter, html
 
 
 # ── 从 SQLite 重建 Book 对象 ──

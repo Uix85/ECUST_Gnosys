@@ -26,26 +26,24 @@ from reader.book_service import (
     _get_heading_toc,
     _get_toc_pages,
     _build_chapters,
-    _get_unified_html_cached,
-    _chapter_slice_anchors,
-    _slice_content,
+    get_chapter_slice,
     _get_anchor_chapter_map,
 )
 from reader.auxiliary_reading import router as layer_router
 from api.agent_bridge import router as agent_bridge_router
-from agent.api import agent_router, chat_router
-from agent.runs.records import allow_book_runs, recover_interrupted_runs
-from agent.runs.loop import cancel_book_runs
+from server_agent.api import agent_router, chat_router
+from server_agent.runs.records import allow_book_runs, recover_interrupted_runs
+from server_agent.runs.loop import cancel_book_runs
 from db.schema import close_db
 from starlette.middleware.gzip import GZipMiddleware
 from api.versioned import include_legacy_router, include_versioned_router
-from api.frontend_shell import UI_ASSET_PREFIX, UI_DIST, ui_assets
+from api.frontend_shell import UI_ASSET_PREFIX, UI_DIST, ui_assets  # 注：从 api.frontend_shell 引入此处使用的依赖
 
 app = FastAPI()
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # 应用根目录
-templates = Jinja2Templates(directory=os.path.join(ROOT_DIR, "frontend", "templates"))
+templates = Jinja2Templates(directory=os.environ.get("GNOSYS_TEMPLATE_DIR", os.path.join(ROOT_DIR, "frontend", "templates")))  # 注：开发时使用源码模板，安装版使用应用资源模板
 templates.env.auto_reload = True  # reload templates on each request during dev
-app.mount(UI_ASSET_PREFIX.rstrip("/"), StaticFiles(directory=UI_DIST, check_dir=False), name="vue_assets")
+app.mount(UI_ASSET_PREFIX.rstrip("/"), StaticFiles(directory=UI_DIST, check_dir=False), name="vue_assets")  # 注：调用 app.mount 处理当前步骤
 
 
 @app.exception_handler(HTTPException)
@@ -84,8 +82,8 @@ app.include_router(agent_bridge_router)
 @app.on_event("startup")
 async def recover_agent_tasks():
     recover_interrupted_runs()
-    from agent.chat import recover
-    from agent.tools.book import book_db
+    from server_agent.chat import recover
+    from server_agent.tools.book import book_db
     from reader.workspace import dumps, now
     import json
     import uuid
@@ -132,27 +130,27 @@ PINNED_BOOK_IDS = [
 ]
 
 # ── 书库首页 GET / ──
-@app.get("/", response_class=HTMLResponse, include_in_schema=False)
-async def library_view(request: Request):
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)  # 注：将下方处理函数注册到指定 HTTP 方法和路径
+async def library_view(request: Request):  # 注：定义处理「library_view」的入口
     """书库页面只返回静态壳；书目由版本化 API 提供。"""
-    return _vue_page(request, "library", "书库", release={"version": APP_VERSION, "changelog": CHANGELOG})
+    return _vue_page(request, "library", "书库", release={"version": APP_VERSION, "changelog": CHANGELOG})  # 注：将处理结果返回给调用者
 
 
 # ── 设置页：读写 database/settings.db ──
-@app.get("/settings", response_class=HTMLResponse, include_in_schema=False)
-async def settings_view(request: Request):
-    return _vue_page(request, "settings", "设置")
+@app.get("/settings", response_class=HTMLResponse, include_in_schema=False)  # 注：将下方处理函数注册到指定 HTTP 方法和路径
+async def settings_view(request: Request):  # 注：定义处理「settings_view」的入口
+    return _vue_page(request, "settings", "设置")  # 注：将处理结果返回给调用者
 
 
 @app.get("/api/settings", include_in_schema=False)
 async def read_settings():
-    from agent.runtime.config import settings_snapshot
+    from server_agent.runtime.config import settings_snapshot
     return settings_snapshot()
 
 
 @app.put("/api/settings", include_in_schema=False)
 async def update_settings(body: dict = Body(...)):
-    from agent.runtime.config import save_settings
+    from server_agent.runtime.config import save_settings
     try:
         # 不缓存：保存后下一次 load_config() 立刻从数据库读取
         return save_settings(body.get("values", {}))
@@ -222,7 +220,7 @@ async def delete_book(book_id: str):
         raise HTTPException(status_code=400, detail="置顶书不可删除")
 
     await cancel_book_runs(safe)
-    from agent.chat import ACTIVE as CHAT_ACTIVE, SIGNALS
+    from server_agent.chat import ACTIVE as CHAT_ACTIVE, SIGNALS
     for key, signal in list(SIGNALS.items()):
         if key[0] == safe:
             signal.set()
@@ -257,57 +255,49 @@ async def favicon():
 
 # ── 章节切片共用（页面路由与 API 共用，避免重复逻辑）──
 def _get_chapter_slice(book_id: str, book: Book, chapter_idx: int):
-    """【章节切片】返回 (chapters, ch, html)；章越界时抛 404"""
-    toc_pages = _get_toc_pages(book_id, book)
-    chapters = _build_chapters(toc_pages)
-    if chapter_idx < 0 or chapter_idx >= len(chapters):
-        raise HTTPException(status_code=404, detail="Chapter not found")
-    ch = chapters[chapter_idx]
-    unified = _get_unified_html_cached(book_id, book)
-    start_anchor, end_anchor = _chapter_slice_anchors(chapters, toc_pages, book, book_id, chapter_idx)
-    html = _slice_content(unified, start_anchor, end_anchor)
-    return chapters, ch, html
+    """【章节切片】只构建当前章涉及的 spine；复杂边界交由基础服务兼容回退。"""
+    return get_chapter_slice(book_id, book, chapter_idx)
 
 # ── 阅读页面 GET /read/{book_id}/{chapter_idx} ──
-@app.get("/read/{book_id}/{chapter_idx}", response_class=HTMLResponse, include_in_schema=False)
-async def read_chapter(request: Request, book_id: str, chapter_idx: int):
+@app.get("/read/{book_id}/{chapter_idx}", response_class=HTMLResponse, include_in_schema=False)  # 注：将下方处理函数注册到指定 HTTP 方法和路径
+async def read_chapter(request: Request, book_id: str, chapter_idx: int):  # 注：定义处理「read_chapter」的入口
     """返回阅读页面静态壳；目录与正文由版本化 API 提供。"""
-    book = load_book_cached(book_id)
-    if not book:
-        raise HTTPException(status_code=404, detail="Book not found")
-    chapters = _build_chapters(_get_toc_pages(book_id, book))
-    if chapter_idx < 0 or chapter_idx >= len(chapters):
-        raise HTTPException(status_code=404, detail="Chapter not found")
-    return _vue_page(request, "reader", "阅读器", book_id=book_id, chapter_idx=chapter_idx, note_mode=False)
+    book = load_book_cached(book_id)  # 注：更新「书籍」
+    if not book:  # 注：检查条件以决定是否执行下方操作
+        raise HTTPException(status_code=404, detail="Book not found")  # 注：用异常状态结束当前处理
+    chapters = _build_chapters(_get_toc_pages(book_id, book))  # 注：更新「chapters」
+    if chapter_idx < 0 or chapter_idx >= len(chapters):  # 注：检查条件以决定是否执行下方操作
+        raise HTTPException(status_code=404, detail="Chapter not found")  # 注：用异常状态结束当前处理
+    return _vue_page(request, "reader", "阅读器", book_id=book_id, chapter_idx=chapter_idx, note_mode=False)  # 注：将处理结果返回给调用者
 
 # ── 笔记界面 GET /notes/{book_id} ──
-@app.get("/notes/{book_id}", response_class=HTMLResponse, include_in_schema=False)
-async def notes_page(request: Request, book_id: str):
+@app.get("/notes/{book_id}", response_class=HTMLResponse, include_in_schema=False)  # 注：将下方处理函数注册到指定 HTTP 方法和路径
+async def notes_page(request: Request, book_id: str):  # 注：定义处理「notes_page」的入口
     """【笔记界面】全书层（L1）+ 章节层（L2）专门页面；四角星入口跳转至此"""
-    book = load_book_cached(book_id)
-    if not book:
-        raise HTTPException(status_code=404, detail="Book not found")
+    book = load_book_cached(book_id)  # 注：更新「书籍」
+    if not book:  # 注：检查条件以决定是否执行下方操作
+        raise HTTPException(status_code=404, detail="Book not found")  # 注：用异常状态结束当前处理
 
-    return _vue_page(request, "reader", "阅读笔记", book_id=book_id, chapter_idx=0, note_mode=True)
-
-
-def _vue_page(request: Request, page: str, title: str, **context):
-    assets = ui_assets()
-    return templates.TemplateResponse(request, "vue_page.html", {
-        "page": page,
-        "title": title,
-        "assets": assets,
-        **context,
-    }, status_code=200 if assets else 503)
+    return _vue_page(request, "reader", "阅读笔记", book_id=book_id, chapter_idx=0, note_mode=True)  # 注：将处理结果返回给调用者
 
 
-@app.get("/preview", include_in_schema=False)
-@app.get("/preview/{path:path}", include_in_schema=False)
-async def redirect_preview(request: Request, path: str = ""):
-    destination = "/" + urllib.parse.quote(path.lstrip("/"), safe="/")
-    if request.url.query:
-        destination += "?" + request.url.query
-    return RedirectResponse(destination, status_code=308)
+def _vue_page(request: Request, page: str, title: str, **context):  # 注：定义处理「_vue_page」的入口
+    assets = ui_assets()  # 注：更新「assets」
+    return templates.TemplateResponse(request, "vue_page.html", {  # 注：构造框架交给浏览器的 HTTP 响应
+        "page": page,  # 注：续写多行表达式或类型定义
+        "title": title,  # 注：续写多行表达式或类型定义
+        "assets": assets,  # 注：续写多行表达式或类型定义
+        **context,  # 注：续写多行表达式或类型定义
+    }, status_code=200 if assets else 503)  # 注：续写多行表达式或类型定义
+
+
+@app.get("/preview", include_in_schema=False)  # 注：将下方处理函数注册到指定 HTTP 方法和路径
+@app.get("/preview/{path:path}", include_in_schema=False)  # 注：将下方处理函数注册到指定 HTTP 方法和路径
+async def redirect_preview(request: Request, path: str = ""):  # 注：定义处理「redirect_preview」的入口
+    destination = "/" + urllib.parse.quote(path.lstrip("/"), safe="/")  # 注：更新「destination」
+    if request.url.query:  # 注：检查条件以决定是否执行下方操作
+        destination += "?" + request.url.query  # 注：更新「destination」
+    return RedirectResponse(destination, status_code=308)  # 注：构造框架交给浏览器的 HTTP 响应
 
 # ── 整章 AJAX API GET /api/full_chapter/{book_id}/{chapter_idx} ──
 @app.get("/api/full_chapter/{book_id}/{chapter_idx}", include_in_schema=False)

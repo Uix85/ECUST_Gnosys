@@ -1,11 +1,9 @@
-"""启动前释放固定端口：定位监听进程并结束它（Windows / POSIX）。"""
+"""启动前检查固定端口；占用时安全报错，不结束其他进程。"""
 
 import os
-import signal
 import socket
 import subprocess
 import sys
-import time
 
 
 HOST = os.environ.get("GNOSYS_SERVER_HOST", "127.0.0.1")
@@ -78,51 +76,14 @@ def _bind_blocked(host: str, port: int) -> bool:
     return False
 
 
-def _terminate(pids: list[int], *, force: bool = False) -> None:
-    for pid in pids:
-        if pid in (0, 4, os.getpid()):
-            continue
-        if os.name == "nt":
-            # /T 连同子进程一起结束；/F 强制。开发服务器不存在需要优雅退出的数据写入。
-            try:
-                subprocess.run(
-                    ["taskkill", "/PID", str(pid), "/F", "/T"],
-                    capture_output=True, text=True, errors="replace", timeout=10, check=False,
-                )
-            except (OSError, subprocess.TimeoutExpired):
-                pass
-            continue
-        try:
-            os.kill(pid, getattr(signal, "SIGKILL", signal.SIGTERM) if force else signal.SIGTERM)
-        except OSError:
-            pass
-
-
 def ensure_port_free(host: str = HOST, port: int = PORT, timeout: float = 10.0) -> None:
-    """端口被占用时结束监听进程；无法释放则退出并给出 PID。"""
+    """Fail safely when a port is occupied; never terminate an unrelated process."""
+    del timeout  # Kept in the signature for compatibility with existing callers.
     pids = _listening_pids(port)
-    if not pids:
-        if not _bind_blocked(host, port):
-            return
-        print(f"端口 {port} 已被占用，但无法定位占用进程；请手动结束后重试。", file=sys.stderr)
+    if pids:
+        owners = ", ".join(map(str, pids))
+        print(f"端口 {port} 已被 PID {owners} 占用；为避免结束其他程序，请关闭占用程序后重试。", file=sys.stderr)
         raise SystemExit(1)
-    print(f"端口 {port} 被 PID {', '.join(map(str, pids))} 占用，正在自动结束…")
-    _terminate(pids)
-    deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
-        if not _listening_pids(port):
-            print(f"端口 {port} 已释放")
-            return
-        time.sleep(0.25)
-    remaining = [pid for pid in _listening_pids(port) if pid not in (0, 4, os.getpid())]
-    if remaining:
-        print(f"端口 {port} 仍被 PID {', '.join(map(str, remaining))} 占用，再次强制结束…")
-        _terminate(remaining, force=True)
-        deadline = time.monotonic() + 3.0
-        while time.monotonic() < deadline:
-            if not _listening_pids(port):
-                print(f"端口 {port} 已释放")
-                return
-            time.sleep(0.25)
-    print(f"无法释放端口 {port}；请手动结束占用进程后重试。", file=sys.stderr)
-    raise SystemExit(1)
+    if _bind_blocked(host, port):
+        print(f"端口 {port} 已被占用但无法确认占用进程；请关闭占用程序后重试。", file=sys.stderr)
+        raise SystemExit(1)

@@ -10,11 +10,54 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "npm run build && electron .",
-    "test:smoke": "npm run build && electron tests/smoke.mjs"
+    "test:smoke": "npm run build && electron tests/smoke.mjs",
+    "package:win": "npm run build && electron-builder --win nsis --x64"
   },
   "devDependencies": {
     "@types/node": "22.20.5",
     "electron": "45.4.1",
+    "electron-builder": "^26.18.0",
     "typescript": "5.9.3"
+  },
+  "build": {
+    "appId": "org.ecust.gnosys.reader",
+    "productName": "Gnosys",
+    "asar": true,
+    "directories": {
+      "output": "../debug/desktop/installers"
+    },
+    "files": [
+      "dist/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../build/desktop-runtime/backend",
+        "to": "backend"
+      },
+      {
+        "from": "../build/desktop-runtime/app-runtime",
+        "to": "app-runtime"
+      },
+      {
+        "from": "../build/desktop-runtime/app-ui/dist",
+        "to": "app-ui/dist"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    }
   }
 }

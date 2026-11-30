@@ -4,13 +4,15 @@ import json
 import re
 import uuid
 from datetime import datetime, timezone
+from functools import lru_cache
 from urllib.parse import quote
 
 from fastapi import APIRouter, Body, HTTPException, Query
 from fastapi.responses import Response
+from starlette.concurrency import run_in_threadpool
 from bs4 import BeautifulSoup
 
-from agent.tools.book import book_db, fingerprint, get_paragraph, logical_paragraphs, normalize_text, list_paragraph_notes, split_sentences, text_hash
+from server_agent.tools.book import book_db, fingerprint, get_paragraph, logical_paragraphs, normalize_text, list_paragraph_notes, split_sentences, text_hash
 from reader.book_service import load_book_cached, _get_toc_pages, _build_chapters
 from reader.import_epub import clean_html_content
 from reader import search_index
@@ -34,7 +36,7 @@ def chapters(book_id):
 
 
 def outline_nodes(book_id):
-    from agent.tools.context import structure
+    from server_agent.tools.context import structure
     nodes = []
     for ci, chapter in enumerate(chapters(book_id)):
         _, paras, _ = logical_paragraphs(book_id, ci)
@@ -177,7 +179,7 @@ def get_note(book_id, layer, target):
     if layer == 'L1':
         old = db.execute('SELECT content,updated_at FROM book_layer LIMIT 1').fetchone()
     elif layer == 'L2':
-        from agent.tools.reading import _chapter_layer_row
+        from server_agent.tools.reading import _chapter_layer_row
         bid = db.execute('SELECT id FROM books LIMIT 1').fetchone()[0]
         old = _chapter_layer_row(db, bid, target['chapter_idx'], book_id)
     else:
@@ -225,27 +227,52 @@ async def validate_references(book_id: str, body: dict = Body(...)):
 
 @router.get('/outline')
 async def get_outline(book_id: str):
-    return {'items': outline_nodes(book_id)}
+    return {'items': await run_in_threadpool(_cached_outline_nodes, book_id)}
+
+
+@lru_cache(maxsize=12)
+def _cached_outline_nodes(book_id: str):
+    return outline_nodes(book_id)
+
+
+def _clean_paragraph_html(html: str) -> str:
+    return str(clean_html_content(BeautifulSoup(html, 'html.parser')))
+
+
+# 缓存纯粹由原文决定的净化结果。笔记、阅读位置和章节响应仍按请求读取。
+_cached_paragraph_html = lru_cache(maxsize=1800)(_clean_paragraph_html)
 
 
 @router.get('/chapter/{chapter_idx}')
 async def get_chapter(book_id: str, chapter_idx: int):
-    from agent.tools.book import chapter_html, paragraph_blocks
+    from server_agent.tools.book import chapter_html, paragraph_blocks
     chapter, paras, total = logical_paragraphs(book_id, chapter_idx)
     _, original_html, _ = chapter_html(book_id, chapter_idx)
-    # 定位表的段落只存文本；正文 HTML 与标签名从同一套切段现取，按下标对齐（切段口径是同一个函数）
-    blocks = paragraph_blocks(original_html)
-    notes = {p['paragraph_index']: p for p in list_paragraph_notes(book_id, chapter_idx)}
+    soup = BeautifulSoup(original_html, 'html.parser')
+    blocks = paragraph_blocks(soup) if any(not p.get('html') or not p.get('tag') for p in paras) else []
+    notes = {
+        p['paragraph_index']: p
+        for p in list_paragraph_notes(book_id, chapter_idx, paras)
+    }
+    manual_notes = {
+        row['key']: row['content']
+        for row in book_db(book_id).execute(
+            "SELECT key, content FROM workspace_notes WHERE key GLOB ? AND model='manual'",
+            (f'L3:{chapter_idx}:*',),
+        )
+    }
     for i, p in enumerate(paras):
         block = blocks[i] if i < len(blocks) else {}
-        p['html'] = str(clean_html_content(BeautifulSoup(p.get('html') or block.get('html', ''), 'html.parser')))
+        html = p.get('html') or block.get('html', '')
+        clean = _cached_paragraph_html if len(html) <= 2048 else _clean_paragraph_html
+        p['html'] = clean(html)
         p['tag'] = p.get('tag') or block.get('tag', 'p')
         p['note'] = notes.get(p['paragraph_index'])
-        manual = book_db(book_id).execute('SELECT content,model FROM workspace_notes WHERE key=?', (f"L3:{chapter_idx}:{p['paragraph_index']}",)).fetchone()
-        if manual and manual['model'] == 'manual':
-            p['note'] = {'short': _l3_short_from_content(manual['content']), 'detail': manual['content'], 'sentences': []}
+        manual = manual_notes.get(f"L3:{chapter_idx}:{p['paragraph_index']}")
+        if manual is not None:
+            p['note'] = {'short': _l3_short_from_content(manual), 'detail': manual, 'sentences': []}
     images = []
-    soup = clean_html_content(BeautifulSoup(original_html, 'html.parser'))
+    soup = clean_html_content(soup)
     for img in soup.find_all('img'):
         if not img.find_parent(('p', 'li', 'blockquote')):
             images.append(str(img))

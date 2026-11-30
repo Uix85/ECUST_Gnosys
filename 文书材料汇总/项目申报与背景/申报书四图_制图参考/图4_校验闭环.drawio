@@ -1,0 +1,69 @@
+<mxfile host="app.diagrams.net" agent="omp">
+  <diagram name="图4_校验闭环" id="图4_校验闭环">
+    <mxGraphModel dx="889" dy="715" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="f4_contract" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF3FB;strokeColor=#8FB0E6;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=17;align=center;verticalAlign=middle;" value="&lt;font style=&quot;line-height: 140%;&quot;&gt;&lt;b style=&quot;font-size: 28px; line-height: 140%;&quot;&gt;任务契约&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;color: rgb(107, 114, 128); font-size: 18px; line-height: 140%;&quot;&gt;输入范围 · 输出结构 · 工具 · 预算&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="100" width="360" x="1120" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="f4_agent" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E9F7F6;strokeColor=#8FCBC8;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=17;align=center;verticalAlign=middle;" value="&lt;font style=&quot;line-height: 140%;&quot;&gt;&lt;b style=&quot;font-size: 28px; line-height: 140%;&quot;&gt;&lt;font&gt;Agent 生成输出&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;color: rgb(107, 114, 128); font-size: 18px; line-height: 140%;&quot;&gt;工具调用 + 分层生成&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="100" width="400" x="600" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="f4_validate" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF4DB;strokeColor=#E3B56B;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=16;align=center;verticalAlign=middle;" value="&lt;font style=&quot;line-height: 140%;&quot;&gt;&lt;font style=&quot;font-size: 28px; line-height: 140%;&quot;&gt;&lt;b&gt;结构化 + 引文/指纹校验&lt;/b&gt;&lt;br&gt;&lt;/font&gt;&lt;font style=&quot;color: rgb(107, 114, 128); font-size: 18px; line-height: 140%;&quot;&gt;字段完整 · 节点覆盖 · 引文逐字&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="100" width="400" x="600" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="f4_pass" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F3EC;strokeColor=#8FC7A8;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=16;align=center;verticalAlign=middle;" value="&lt;font style=&quot;line-height: 140%;&quot;&gt;&lt;b style=&quot;font-size: 28px; line-height: 140%;&quot;&gt;写入数据库&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;color: rgb(107, 114, 128); font-size: 18px; line-height: 140%;&quot;&gt;四层成果 / 笔记 / 对话&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="100" width="360" x="1120" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="f4_frontend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF3FB;strokeColor=#8FB0E6;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=15;align=center;verticalAlign=middle;" value="&lt;font style=&quot;line-height: 140%;&quot;&gt;&lt;b style=&quot;font-size: 28px; line-height: 140%;&quot;&gt;前端展示&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;color: rgb(107, 114, 128); font-size: 18px; line-height: 140%;&quot;&gt;四层内容 · 笔记 · 对话&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="90" width="360" x="1120" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="f4_stop" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3F4F6;strokeColor=#CBD5E1;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=15;align=center;verticalAlign=middle;" value="&lt;font style=&quot;line-height: 140%;&quot;&gt;&lt;b style=&quot;font-size: 28px; line-height: 140%;&quot;&gt;任务终止&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;color: rgb(107, 114, 128); font-size: 18px; line-height: 140%;&quot;&gt;多次失败 / 预算耗尽 → 保留候选&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="90" width="400" x="600" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="f4_e1" edge="1" parent="1" source="f4_contract" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;html=1;strokeColor=#718096;strokeWidth=5;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#4B5563;" target="f4_agent" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eExZhNIcky2_gH_ulNoX-1" connectable="0" parent="f4_e1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#4B5563;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;约束&lt;/font&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.0002" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f4_e2" edge="1" parent="1" source="f4_agent" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;html=1;strokeColor=#718096;strokeWidth=5;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#4B5563;" target="f4_validate" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f4_pass_edge" edge="1" parent="1" source="f4_validate" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;html=1;strokeColor=#2E7D5B;strokeWidth=5;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#2E7D5B;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="f4_pass" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;通过&lt;/font&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f4_fail_edge" edge="1" parent="1" source="f4_validate" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;html=1;strokeColor=#B23A48;strokeWidth=5;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#B23A48;exitX=0;exitY=0.5;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitDx=0;exitDy=0;" target="f4_agent" value="">
+          <mxGeometry relative="1" x="-0.3623" as="geometry">
+            <Array as="points">
+              <mxPoint x="540" y="520" />
+              <mxPoint x="540" y="350" />
+            </Array>
+            <mxPoint x="600" y="540" as="sourcePoint" />
+            <mxPoint x="590" y="330" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="LWVjvdvADhcO--D6NHaO-4" connectable="0" parent="f4_fail_edge" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#B23A48;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;失败返回Agent修改&lt;/font&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.0178" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f4_stop_edge" edge="1" parent="1" source="f4_validate" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;html=1;strokeColor=#718096;strokeWidth=5;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#6B7280;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="f4_stop" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;失败次数到达上限&lt;/font&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f4_front_edge" edge="1" parent="1" source="f4_pass" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;html=1;strokeColor=#2E7D5B;strokeWidth=5;endArrow=block;endFill=1;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#4B5563;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="f4_frontend" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eExZhNIcky2_gH_ulNoX-3" edge="1" parent="1" source="eExZhNIcky2_gH_ulNoX-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;strokeColor=#67AB9F;strokeWidth=5;" target="f4_agent">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eExZhNIcky2_gH_ulNoX-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#BAEFF2;strokeColor=#0e8088;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=17;align=center;verticalAlign=middle;" value="&lt;font style=&quot;line-height: 140%;&quot;&gt;&lt;b style=&quot;font-size: 28px; line-height: 140%;&quot;&gt;&lt;font&gt;接受任务&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#6b7280&quot; style=&quot;font-size: 18px; line-height: 140%;&quot;&gt;四层辅助内容+对话&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="100" width="400" x="600" y="130" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
